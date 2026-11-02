@@ -27,7 +27,11 @@ const pages: Record<ViewKind, () => ReactNode> = {
 	session: () => <SettingsPage />,
 };
 
+const legacy = new Set<ViewKind>(["weather", "review", "replay", "raw", "schedule", "help"]);
+
 export function DashPage({ kind }: { kind: ViewKind }) {
 	const render = pages[kind];
-	return render ? render() : null;
+	if (!render) return null;
+	const body = render();
+	return legacy.has(kind) ? <div className="legacy-pad">{body}</div> : body;
 }

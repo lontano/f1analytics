@@ -44,13 +44,10 @@ function DataPill({ label, subLabel, status }: PillProps) {
 	return (
 		<span
 			className={clsx(
-				"flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors",
-				isActive
-					? "border-emerald-800/60 bg-emerald-950/50 text-emerald-300"
-					: isNone
-						? "border-zinc-800 bg-zinc-950 text-zinc-700"
-						: "border-zinc-700/50 bg-zinc-900/50 text-zinc-500",
+				"flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11.5px] font-semibold",
+				isNone ? "opacity-50" : "",
 			)}
+			style={{ background: "var(--color-pill-bg)", color: "var(--color-pill-text)" }}
 			title={
 				isActive
 					? `${label} data is live and being recorded to database`
@@ -60,13 +57,11 @@ function DataPill({ label, subLabel, status }: PillProps) {
 			}
 		>
 			<span
-				className={clsx(
-					"h-2 w-2 shrink-0 rounded-full",
-					isActive ? "animate-pulse bg-emerald-500" : isNone ? "bg-zinc-700" : "bg-zinc-500",
-				)}
+				className="h-1.5 w-1.5 shrink-0 rounded-full"
+				style={{ background: isActive ? "var(--sector-personal)" : "var(--color-disabled)" }}
 			/>
 			<span>{label}</span>
-			{isActive && <span className="text-emerald-600">{subLabel}</span>}
+			{isActive && <span style={{ color: "var(--color-text-muted)" }}>{subLabel}</span>}
 		</span>
 	);
 }

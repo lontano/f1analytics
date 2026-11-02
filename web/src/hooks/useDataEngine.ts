@@ -6,6 +6,7 @@ import type { CarData, CarsData, Position, Positions, State } from "@/types/stat
 import type { MessageInitial, MessageUpdate } from "@/types/message.type";
 
 import { inflate } from "@/lib/inflate";
+import { lerpPositions } from "@/lib/lerpPositions";
 import { utcToLocalMs } from "@/lib/utcToLocalMs";
 
 import { useSettingsStore } from "@/stores/useSettingsStore";
@@ -38,6 +39,21 @@ export const useDataEngine = ({ updateState, updatePosition, updateCarData }: Pr
 		TimingData: useStatefulBuffer(),
 		TeamRadio: useStatefulBuffer(),
 		ChampionshipPrediction: useStatefulBuffer(),
+		PitLaneTimeCollection: useStatefulBuffer(),
+		ArchiveStatus: useStatefulBuffer(),
+		ContentStreams: useStatefulBuffer(),
+		AudioStreams: useStatefulBuffer(),
+		TyreStintSeries: useStatefulBuffer(),
+		CurrentTyres: useStatefulBuffer(),
+		TimingDataF1: useStatefulBuffer(),
+		DriverTracker: useStatefulBuffer(),
+		LapSeries: useStatefulBuffer(),
+		WeatherDataSeries: useStatefulBuffer(),
+		TlaRcm: useStatefulBuffer(),
+		DriverRaceInfo: useStatefulBuffer(),
+		OvertakeSeries: useStatefulBuffer(),
+		PitStop: useStatefulBuffer(),
+		PitStopSeries: useStatefulBuffer(),
 	};
 
 	const carBuffer = useBuffer<CarsData>();
@@ -145,9 +161,9 @@ export const useDataEngine = ({ updateState, updatePosition, updateCarData }: Pr
 				setTimeout(() => carBuffer.cleanup(delayedTimestamp), 0);
 			}
 
-			const posFrame = posBuffer.delayed(delayedTimestamp);
-			if (posFrame) {
-				updatePosition(posFrame);
+			const posSpan = posBuffer.bracket(delayedTimestamp);
+			if (posSpan) {
+				updatePosition(lerpPositions(posSpan.prev, posSpan.next, posSpan.t));
 				setTimeout(() => posBuffer.cleanup(delayedTimestamp), 0);
 			}
 		}

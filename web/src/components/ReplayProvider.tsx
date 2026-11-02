@@ -5,9 +5,13 @@ import { useEffect, useRef } from "react";
 import type { CarData, CarsData, Position, Positions, State } from "@/types/state.type";
 import type { RawEvent } from "@/types/raw.type";
 
+import { archivePathFromId, isArchiveSessionId, loadArchiveSession } from "@/lib/f1Archive";
+import { collectBestLaps } from "@/lib/bestLapSectors";
+import { collectJumpTargets } from "@/lib/jumpTargets";
 import { fetchRawBounds, fetchRawEvents, fetchRawInitial } from "@/lib/rawApi";
 import { inflate } from "@/lib/inflate";
 import { merge } from "@/lib/merge";
+import { sessionStartOffsetMs } from "@/lib/sessionStart";
 
 import { useDataStore } from "@/stores/useDataStore";
 import { useReplayStore } from "@/stores/useReplayStore";
@@ -69,6 +73,7 @@ export default function ReplayProvider() {
 	const speed = useReplayStore((s) => s.speed);
 	const currentMs = useReplayStore((s) => s.currentMs);
 	const durationMs = useReplayStore((s) => s.durationMs);
+	const revealed = useReplayStore((s) => s.revealed);
 
 	const setStatus = useReplayStore((s) => s.setStatus);
 	const setLoadingProgress = useReplayStore((s) => s.setLoadingProgress);
@@ -76,6 +81,7 @@ export default function ReplayProvider() {
 	const setCurrentMs = useReplayStore((s) => s.setCurrentMs);
 	const setPlaying = useReplayStore((s) => s.setPlaying);
 	const setTrackStatusTimeline = useReplayStore((s) => s.setTrackStatusTimeline);
+	const setSessionStartMs = useReplayStore((s) => s.setSessionStartMs);
 
 	const setState = useDataStore((s) => s.setState);
 	const setCarsData = useDataStore((s) => s.setCarsData);
@@ -97,19 +103,21 @@ export default function ReplayProvider() {
 
 	const intervalRef = useRef<number | null>(null);
 	const lastRealRef = useRef<number>(0);
+	const snapshotEveryRef = useRef(SNAPSHOT_INTERVAL_MS);
 
 	useEffect(() => {
 		currentMsRef.current = currentMs;
 	}, [currentMs]);
 
 	const publish = () => {
+		if (!useReplayStore.getState().revealed) return;
 		setState(stateRef.current);
 		setCarsData(carsRef.current);
 		setPositions(posRef.current);
 	};
 
 	const maybeSnapshot = (absMs: number) => {
-		if (absMs - lastSnapshotAbsRef.current < SNAPSHOT_INTERVAL_MS) return;
+		if (absMs - lastSnapshotAbsRef.current < snapshotEveryRef.current) return;
 
 		snapshotsRef.current.push({
 			absMs,
@@ -188,6 +196,137 @@ export default function ReplayProvider() {
 		publish();
 	};
 
+	const paintFrames = (frames: Record<string, unknown>) => {
+		const carZ = frames.CarDataZ;
+		const posZ = frames.PositionZ;
+		const rest = { ...frames };
+		delete rest.CarDataZ;
+		delete rest.PositionZ;
+		stateRef.current = rest as State;
+		carsRef.current = null;
+		posRef.current = null;
+		if (typeof carZ === "string") {
+			try {
+				const carData = inflate<CarData>(carZ);
+				const last = carData.Entries?.[carData.Entries.length - 1];
+				if (last?.Cars) carsRef.current = last.Cars;
+			} catch {
+				console.warn("[ReplayProvider] failed to inflate archive CarDataZ");
+			}
+		}
+		if (typeof posZ === "string") {
+			try {
+				const posData = inflate<Position>(posZ);
+				const last = posData.Position?.[posData.Position.length - 1];
+				if (last?.Entries) posRef.current = last.Entries;
+			} catch {
+				console.warn("[ReplayProvider] failed to inflate archive PositionZ");
+			}
+		}
+	};
+
+	const commitTimeline = (
+		updates: ReplayUpdate[],
+		initialNormalized: Record<string, unknown>,
+		totalEvents: number,
+		minAbs: number,
+		viewAtEnd: boolean,
+	) => {
+		setLoadingProgress("Processing timeline…");
+		const finished = viewAtEnd
+			? { state: clone(stateRef.current), cars: clone(carsRef.current), pos: clone(posRef.current) }
+			: null;
+
+		const carZ = typeof initialNormalized.CarDataZ === "string" ? initialNormalized.CarDataZ : null;
+		const posZ = typeof initialNormalized.PositionZ === "string" ? initialNormalized.PositionZ : null;
+		const { CarDataZ: _c, PositionZ: _p, ...topicState } = initialNormalized;
+		stateRef.current = topicState as unknown as State;
+		carsRef.current = null;
+		posRef.current = null;
+
+		if (carZ) {
+			try {
+				const carData = inflate<CarData>(carZ);
+				const first = carData.Entries?.[0];
+				if (first?.Cars) carsRef.current = first.Cars;
+			} catch {
+				console.warn("[ReplayProvider] failed to inflate initial CarDataZ");
+			}
+		}
+		if (posZ) {
+			try {
+				const posData = inflate<Position>(posZ);
+				const first = posData.Position?.[0];
+				if (first?.Entries) posRef.current = first.Entries;
+			} catch {
+				console.warn("[ReplayProvider] failed to inflate initial PositionZ");
+			}
+		}
+
+		const firstEventMs = updates.length > 0 ? updates[0].timeMs : minAbs;
+		const lastEventMs = updates.length > 0 ? updates[updates.length - 1].timeMs : minAbs;
+		const trimmedStart = Math.max(minAbs, firstEventMs);
+		const trimmedDur = Math.max(0, lastEventMs - trimmedStart);
+		snapshotEveryRef.current = trimmedDur > 20 * 60 * 1000 ? 60_000 : SNAPSHOT_INTERVAL_MS;
+
+		startAbsMsRef.current = trimmedStart;
+		for (let k = 0; k < updates.length; k++) {
+			if (updates[k].timeMs > trimmedStart) break;
+			applyOne(updates[k]);
+			indexRef.current = k + 1;
+		}
+
+		const statusEvents = updates.filter((u) => u.topic === "TrackStatus");
+		const segments: { startMs: number; endMs: number; status: number }[] = [];
+		for (const ev of statusEvents) {
+			const data = ev.data as { Status?: string } | null;
+			const code = data?.Status ? Number.parseInt(data.Status, 10) : 0;
+			if (!Number.isFinite(code) || code <= 0) continue;
+			const relMs = Math.max(0, ev.timeMs - trimmedStart);
+			if (segments.length > 0) segments[segments.length - 1]!.endMs = relMs;
+			segments.push({ startMs: relMs, endMs: trimmedDur, status: code });
+		}
+		setTrackStatusTimeline(segments);
+
+		updatesRef.current = updates;
+		snapshotsRef.current = [
+			{
+				absMs: startAbsMsRef.current,
+				index: indexRef.current,
+				state: clone(stateRef.current),
+				cars: clone(carsRef.current),
+				pos: clone(posRef.current),
+			},
+		];
+		lastSnapshotAbsRef.current = startAbsMsRef.current;
+		if (finished && trimmedDur > 0) {
+			snapshotsRef.current.push({
+				absMs: startAbsMsRef.current + trimmedDur,
+				index: updates.length,
+				state: finished.state,
+				cars: finished.cars,
+				pos: finished.pos,
+			});
+		}
+
+		const info = (finished?.state ?? stateRef.current).SessionInfo;
+		const started = updates.find((update) => update.topic === "SessionStatus" && (update.data as { Status?: string } | null)?.Status === "Started");
+		setSessionStartMs(sessionStartOffsetMs(info, trimmedStart, trimmedDur, started?.timeMs ?? null));
+		useReplayStore.getState().setBestLapMarks(collectBestLaps(updates));
+		useReplayStore.getState().setJumpIndex(collectJumpTargets(updates, trimmedStart, trimmedDur, info?.Name ?? ""));
+
+		setMeta({
+			startTime: new Date(trimmedStart).toISOString(),
+			endTime: new Date(trimmedStart + trimmedDur).toISOString(),
+			durationMs: trimmedDur,
+			eventCount: totalEvents,
+		});
+
+		loadedRef.current = true;
+		setLoadingProgress(null);
+		setStatus("ready", null);
+	};
+
 	// Load replay data when switching sessions.
 	useEffect(() => {
 		if (mode !== "replay" || !sessionId) return;
@@ -199,6 +338,7 @@ export default function ReplayProvider() {
 				setStatus("loading", null);
 				setLoadingProgress("Fetching session metadata…");
 				loadedRef.current = false;
+				snapshotEveryRef.current = SNAPSHOT_INTERVAL_MS;
 
 				updatesRef.current = [];
 				indexRef.current = 0;
@@ -208,6 +348,40 @@ export default function ReplayProvider() {
 				setState(null);
 				setCarsData(null);
 				setPositions(null);
+
+				if (isArchiveSessionId(sessionId)) {
+					const loaded = await loadArchiveSession(archivePathFromId(sessionId), {
+						onProgress: (msg) => {
+							if (!cancelled) setLoadingProgress(msg);
+						},
+					onFrames: (frames) => {
+						if (cancelled) return;
+						paintFrames(frames);
+					},
+					});
+					if (cancelled) return;
+				if (!loaded.updates.length) {
+					snapshotsRef.current = [
+						{
+							absMs: startAbsMsRef.current,
+							index: 0,
+							state: clone(stateRef.current),
+							cars: clone(carsRef.current),
+							pos: clone(posRef.current),
+						},
+					];
+					setSessionStartMs(null);
+					useReplayStore.getState().setBestLapMarks({});
+					useReplayStore.getState().setJumpIndex({ laps: [], sections: [], totalLaps: 0, driverLaps: {} });
+					setMeta({ startTime: null, endTime: null, durationMs: 0, eventCount: 0 });
+					loadedRef.current = true;
+					setLoadingProgress(null);
+					setStatus("ready", null);
+					return;
+				}
+					commitTimeline(loaded.updates, {}, loaded.updates.length, loaded.updates[0].timeMs, true);
+					return;
+				}
 
 				let bounds, initialEv;
 				try {
@@ -379,6 +553,11 @@ export default function ReplayProvider() {
 				];
 				lastSnapshotAbsRef.current = startAbsMsRef.current;
 
+				const started = updates.find((update) => update.topic === "SessionStatus" && (update.data as { Status?: string } | null)?.Status === "Started");
+				setSessionStartMs(sessionStartOffsetMs(stateRef.current.SessionInfo, trimmedStart, trimmedDur, started?.timeMs ?? null));
+				useReplayStore.getState().setBestLapMarks(collectBestLaps(updates));
+				useReplayStore.getState().setJumpIndex(collectJumpTargets(updates, trimmedStart, trimmedDur, stateRef.current.SessionInfo?.Name ?? ""));
+
 				internalSetRef.current = true;
 				setCurrentMs(0);
 				setTimeout(() => {
@@ -411,18 +590,18 @@ export default function ReplayProvider() {
 
 	// Respond to user scrubbing (seek).
 	useEffect(() => {
-		if (mode !== "replay") return;
+		if (mode !== "replay" || !revealed) return;
 		if (!loadedRef.current) return;
 		if (internalSetRef.current) return;
 
 		const abs = startAbsMsRef.current + currentMs;
 		seekAbs(abs);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [mode, currentMs]);
+	}, [mode, currentMs, revealed]);
 
 	// Playback loop.
 	useEffect(() => {
-		if (mode !== "replay") return;
+		if (mode !== "replay" || !revealed) return;
 		if (!loadedRef.current) return;
 
 		if (!playing) {
@@ -439,6 +618,9 @@ export default function ReplayProvider() {
 			const now = performance.now();
 			const deltaReal = now - lastRealRef.current;
 			lastRealRef.current = now;
+
+			const jumped = useReplayStore.getState().currentMs;
+			if (Math.abs(jumped - currentMsRef.current) >= 1) currentMsRef.current = jumped;
 
 			let next = currentMsRef.current + deltaReal * speed;
 			if (next >= durationMs) {

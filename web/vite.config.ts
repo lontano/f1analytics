@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 const src = fileURLToPath(new URL("./src", import.meta.url));
 
@@ -17,6 +17,12 @@ const proxy = {
   "/timing-api": {
     target: "http://127.0.0.1:4010",
     rewrite: (path: string) => path.replace(/^\/timing-api/, ""),
+  },
+  "/f1-static": {
+    target: "https://livetiming.formula1.com",
+    changeOrigin: true,
+    secure: true,
+    rewrite: (path: string) => path.replace(/^\/f1-static/, "/static"),
   },
 };
 
@@ -45,6 +51,10 @@ export default defineConfig({
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     },
     proxy,
+  },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts"],
   },
   preview: {
     port: 18701,

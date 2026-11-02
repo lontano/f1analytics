@@ -11,7 +11,7 @@ use tracing::{debug, info};
 const URL: &str = "livetiming.formula1.com/signalr";
 const HUB: &str = "Streaming";
 
-const TOPICS: [&str; 20] = [
+const TOPICS: [&str; 34] = [
     "Heartbeat",
     "CarData.z",
     "Position.z",
@@ -32,6 +32,20 @@ const TOPICS: [&str; 20] = [
     "TeamRadio",
     "PitLaneTimeCollection",
     "ChampionshipPrediction",
+    "ArchiveStatus",
+    "ContentStreams",
+    "AudioStreams",
+    "TyreStintSeries",
+    "CurrentTyres",
+    "TimingDataF1",
+    "DriverTracker",
+    "LapSeries",
+    "WeatherDataSeries",
+    "TlaRcm",
+    "DriverRaceInfo",
+    "OvertakeSeries",
+    "PitStop",
+    "PitStopSeries",
 ];
 
 pub async fn save(path: &Path) -> Result<(), Error> {

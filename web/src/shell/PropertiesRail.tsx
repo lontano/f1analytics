@@ -47,8 +47,8 @@ export function PropertiesRail(props: Props) {
   if (!props.open) {
     return (
       <aside className="props collapsed">
-        <button type="button" className="ghost rail-label" onClick={() => props.onOpen(true)}>
-          Properties
+        <button type="button" className="ghost" aria-label="Show properties" title="Show properties" onClick={() => props.onOpen(true)}>
+          <RailIcon d="M15 6l-6 6 6 6" />
         </button>
       </aside>
     );
@@ -60,6 +60,11 @@ export function PropertiesRail(props: Props) {
   return (
     <aside className="props" style={{ width: props.width }}>
       <div className="props-resize" onPointerDown={() => setDragging(true)} role="separator" aria-orientation="vertical" aria-label="Resize properties" />
+      <div className="props-header">
+        <button type="button" className="ghost" aria-label="Hide properties" title="Hide properties" onClick={() => props.onOpen(false)}>
+          <RailIcon d="M9 6l6 6-6 6" />
+        </button>
+      </div>
       <div className="props-tabs">
         {(["session", "feed", "log"] as PropsTab[]).map((tab) => (
           <button key={tab} type="button" className={`nav-row${props.tab === tab ? " active" : ""}`} onClick={() => props.onTab(tab)}>
@@ -99,10 +104,15 @@ export function PropertiesRail(props: Props) {
             <p className="muted">Counts only. Messages stay in the open tab.</p>
           </>
         )}
-        <button type="button" className="ghost" onClick={() => props.onOpen(false)}>
-          Hide
-        </button>
       </div>
     </aside>
+  );
+}
+
+function RailIcon({ d }: { d: string }) {
+  return (
+    <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

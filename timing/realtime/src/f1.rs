@@ -12,7 +12,7 @@ use crate::services::state_service::StateService;
 const URL: &str = "livetiming.formula1.com/signalr";
 const HUB: &str = "Streaming";
 
-const TOPICS: [&str; 20] = [
+const TOPICS: [&str; 34] = [
     "Heartbeat",
     "CarData.z",
     "Position.z",
@@ -33,6 +33,20 @@ const TOPICS: [&str; 20] = [
     "TeamRadio",
     "PitLaneTimeCollection",
     "ChampionshipPrediction",
+    "ArchiveStatus",
+    "ContentStreams",
+    "AudioStreams",
+    "TyreStintSeries",
+    "CurrentTyres",
+    "TimingDataF1",
+    "DriverTracker",
+    "LapSeries",
+    "WeatherDataSeries",
+    "TlaRcm",
+    "DriverRaceInfo",
+    "OvertakeSeries",
+    "PitStop",
+    "PitStopSeries",
 ];
 
 pub async fn ingest_f1(

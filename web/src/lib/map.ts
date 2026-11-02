@@ -22,6 +22,28 @@ export const calculateDistance = (x1: number, y1: number, x2: number, y2: number
 	return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
 };
 
+/**
+ * Lap fraction along the closed centerline: segment `i` spans [i/total, (i+1)/total) and the
+ * index wraps, so the last point connects back to the S/F point.
+ */
+export function positionAlongTrack(
+	fracIdx: number,
+	totalSegments: number,
+	trackPoints: TrackPosition[],
+): TrackPosition | null {
+	if (!trackPoints.length || !Number.isFinite(fracIdx) || !Number.isFinite(totalSegments)) return null;
+	const n = trackPoints.length;
+	const ratio = (((fracIdx / Math.max(totalSegments, 1)) % 1) + 1) % 1;
+	const fracPtIdx = ratio * n;
+	const lo = Math.min(n - 1, Math.floor(fracPtIdx));
+	const hi = (lo + 1) % n;
+	const start = trackPoints[lo];
+	const end = trackPoints[hi];
+	if (!start || !end) return null;
+	const t = fracPtIdx - lo;
+	return { x: start.x * (1 - t) + end.x * t, y: start.y * (1 - t) + end.y * t };
+}
+
 export const findMinDistance = (point: TrackPosition, points: TrackPosition[]) => {
 	let min = Infinity;
 	let minIndex = -1;

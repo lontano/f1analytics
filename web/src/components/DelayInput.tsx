@@ -50,7 +50,7 @@ export default function DelayInput({ className, saveDelay }: Props) {
 	return (
 		<input
 			className={clsx(
-				"w-12 [appearance:textfield] rounded-lg bg-zinc-800 p-1 text-center text-sm disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+				"w-12 [appearance:textfield] rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] p-1 text-center text-sm disabled:opacity-50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
 				className,
 			)}
 			type="number"

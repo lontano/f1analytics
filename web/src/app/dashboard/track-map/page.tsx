@@ -1,332 +1,134 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import clsx from "clsx";
+import { useMemo, useRef } from "react";
+import { motion } from "motion/react";
 
 import Map from "@/components/dashboard/Map";
-import TrackCircle from "@/components/dashboard/TrackCircle";
 import SectorPanel from "@/components/dashboard/SectorPanel";
-import DriverTag from "@/components/driver/DriverTag";
-import DriverDRS from "@/components/driver/DriverDRS";
-import DriverInfo from "@/components/driver/DriverInfo";
-import DriverGap from "@/components/driver/DriverGap";
-import DriverLapTime from "@/components/driver/DriverLapTime";
-import DriverEstimatedLap from "@/components/driver/DriverEstimatedLap";
-
-import { sortPos } from "@/lib/sorting";
-import { countSegments } from "@/lib/lapModel";
-import { darkenTeamColor } from "@/lib/teamColor";
-
-import { useDataStore } from "@/stores/useDataStore";
+import { TrackRing, carFraction } from "@/components/dashboard/TrackRing";
+import { DriverCell } from "@/components/workbench/DriverCell";
+import { ResizeHandle } from "@/components/workbench/ResizeHandle";
+import { Switch } from "@/components/workbench/Switch";
+import { trackFraction } from "@/lib/trackFraction";
+import { countSegments, estimateCurrentLap, formatLapTimeMs } from "@/lib/lapModel";
+import { useReferenceModel } from "@/hooks/useReferenceModel";
+import { asArray } from "@/lib/merge";
 import { useSmoothPositions } from "@/hooks/useSmoothPositions";
-import DataAvailability from "@/components/DataAvailability";
-import type { Driver, TimingDataDriver } from "@/types/state.type";
+import { useDataStore } from "@/stores/useDataStore";
 import { useSettingsStore } from "@/stores/useSettingsStore";
+import { useWorkbenchStore } from "@/stores/useWorkbenchStore";
+import { useTabControls } from "@/shell/tabControls";
 
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+import { drsStyle, lapColor, useBoard } from "@/components/dashboard/board/model";
 
-const CIRCLE_MIN_H = 260;
-const CIRCLE_MAX_H = 900;
-const CIRCLE_DEFAULT_H = 420;
-const CIRCLE_H_KEY = "trackmap.circleHeight";
+const GHOSTS = [
+	{ key: "green" as const, label: "Green", color: "var(--color-accent)" },
+	{ key: "sc" as const, label: "SC", color: "var(--sector-slow)" },
+	{ key: "vsc" as const, label: "VSC", color: "var(--vsc)" },
+];
 
 export default function TrackMap() {
-	const drivers = useDataStore((state) => state.state?.DriverList);
-	const driversTiming = useDataStore((state) => state.state?.TimingData);
-
-	const [selectedNr, setSelectedNr] = useState<string | null>(null);
-	const hasUserDeselectedRef = useRef(false);
-
-	const [circleHeight, setCircleHeight] = useState<number>(() => {
-		try {
-			const raw = window.localStorage.getItem(CIRCLE_H_KEY);
-			const parsed = raw ? Number.parseInt(raw, 10) : CIRCLE_DEFAULT_H;
-			return clamp(Number.isFinite(parsed) ? parsed : CIRCLE_DEFAULT_H, CIRCLE_MIN_H, CIRCLE_MAX_H);
-		} catch {
-			return CIRCLE_DEFAULT_H;
-		}
+	const controls = useMemo(() => <TrackControls />, []);
+	useTabControls("track-map", controls);
+	const board = useBoard();
+	const refModel = useReferenceModel();
+	const focus = useWorkbenchStore((s) => s.focusDriver);
+	const setFocus = useWorkbenchStore((s) => s.setFocusDriver);
+	const circleHeight = useWorkbenchStore((s) => s.circleHeight);
+	const setCircle = useWorkbenchStore((s) => s.setCircleHeight);
+	const resetCircle = useWorkbenchStore((s) => s.resetCircleHeight);
+	const sectorsPanel = useWorkbenchStore((s) => s.sectorsPanel);
+	const pitGhosts = useWorkbenchStore((s) => s.pitGhosts);
+	const pit = useWorkbenchStore((s) => s.pit);
+	const smoothOn = useSettingsStore((s) => s.smoothPositions);
+	const headers = useSettingsStore((s) => s.tableHeaders);
+	const showEst = useSettingsStore((s) => s.showEstimatedLap);
+	const favorites = useSettingsStore((s) => s.favoriteDrivers);
+	const timing = useDataStore((s) => s.state?.TimingData);
+	const stats = useDataStore((s) => s.state?.TimingStats);
+	const leader = board.cars.find((car) => car.pos === 1) ?? board.cars[0];
+	const leaderTiming = leader ? timing?.Lines[leader.nr] : undefined;
+	const total = countSegments(asArray(leaderTiming?.Sectors));
+	const smooth = useSmoothPositions(smoothOn, total);
+	const selected = board.cars.find((car) => car.nr === focus) ?? leader;
+	const h0 = useRef(circleHeight);
+	const placed = board.cars.map((car) => ({ car, ...carFraction(car, board.leaderFraction, board.refLap, smooth.enabled ? smooth.getSmoothedIndex(car.nr) : null, total) }));
+	const ghosts = !pitGhosts || !selected ? [] : GHOSTS.filter((ghost) => pit.scenarios[ghost.key].show).flatMap((ghost) => {
+		const rejoin = board.project(selected, pit.scenarios[ghost.key].loss);
+		if (!rejoin) return [];
+		const base = placed.find((item) => item.car.nr === selected.nr);
+		const at = base
+			? { fraction: ((((base.fraction - pit.scenarios[ghost.key].loss / board.refLap) % 1) + 1) % 1), lapsDown: 0 }
+			: trackFraction(board.leaderFraction, (selected.gapSeconds ?? 0) + pit.scenarios[ghost.key].loss, board.refLap);
+		return [{ ...ghost, ...at, rejoin }];
 	});
-
-	const circleHeightRef = useRef<number>(circleHeight);
-	useEffect(() => {
-		circleHeightRef.current = circleHeight;
-	}, [circleHeight]);
-
-	const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
-		e.preventDefault();
-		e.stopPropagation();
-
-		const startY = e.clientY;
-		const startH = circleHeightRef.current;
-
-		const onMove = (ev: PointerEvent) => {
-			const next = clamp(startH + (ev.clientY - startY), CIRCLE_MIN_H, CIRCLE_MAX_H);
-			circleHeightRef.current = next;
-			setCircleHeight(next);
-		};
-
-		const onUp = () => {
-			window.removeEventListener("pointermove", onMove);
-			window.removeEventListener("pointerup", onUp);
-			try {
-				window.localStorage.setItem(CIRCLE_H_KEY, String(circleHeightRef.current));
-			} catch {
-				// ignore
-			}
-		};
-
-		window.addEventListener("pointermove", onMove);
-		window.addEventListener("pointerup", onUp, { once: true });
-	};
-
-	useEffect(() => {
-		if (!driversTiming) return;
-		if (selectedNr !== null && driversTiming.Lines[selectedNr]) return;
-		if (selectedNr === null && hasUserDeselectedRef.current) return;
-
-		const leader = Object.values(driversTiming.Lines).sort(sortPos)[0];
-		if (leader) setSelectedNr(leader.RacingNumber);
-	}, [driversTiming, selectedNr]);
-
-	const handleSelectDriver = (nr: string | null) => {
-		hasUserDeselectedRef.current = nr === null;
-		setSelectedNr(nr);
-	};
-
-	const timingStats = useDataStore((state) => state.state?.TimingStats);
-
-	const leaderTimingDriver = useMemo(() => {
-		if (!driversTiming) return undefined;
-		const leader = Object.values(driversTiming.Lines).sort(sortPos)[0];
-		return leader ?? undefined;
-	}, [driversTiming]);
-
-	const selectedTimingDriver = useMemo(() => {
-		if (!driversTiming) return undefined;
-		if (selectedNr && driversTiming.Lines[selectedNr]) return driversTiming.Lines[selectedNr];
-		return leaderTimingDriver;
-	}, [driversTiming, selectedNr, leaderTimingDriver]);
-
-	const selectedDriver = useMemo(() => {
-		if (!drivers) return undefined;
-		const nr = selectedNr ?? leaderTimingDriver?.RacingNumber;
-		return nr ? drivers[nr] : undefined;
-	}, [drivers, selectedNr, leaderTimingDriver]);
-
-	const selectedTimingStatsDriver = useMemo(() => {
-		if (!timingStats || !selectedNr) return undefined;
-		return timingStats.Lines[selectedNr];
-	}, [timingStats, selectedNr]);
-
-	const totalSegments = useMemo(
-		() => countSegments(selectedTimingDriver?.Sectors ?? []),
-		[selectedTimingDriver?.Sectors],
-	);
-	const pageDelay = useSettingsStore((state) => state.delay);
-	const smoothPositionsSetting = useSettingsStore((state) => state.smoothPositions);
-	const setSmoothPositions = useSettingsStore((state) => state.setSmoothPositions);
-	const smoothPositions = useSmoothPositions(smoothPositionsSetting, totalSegments);
+	const cols = `20px 74px 34px 28px 72px 72px 72px 72px${showEst ? " 72px" : ""}`;
 
 	return (
-		<div className="flex flex-col-reverse md:h-full md:flex-row">
-			<div className="flex w-full flex-col gap-0.5 overflow-y-auto border-zinc-800 md:h-full md:w-fit md:rounded-lg md:border md:p-2">
-
-				{(!drivers || !driversTiming) &&
-					new Array(20).fill("").map((_, index) => <SkeletonDriver key={`driver.loading.${index}`} />)}
-
-				{drivers && driversTiming && (
-					<AnimatePresence>
-						{Object.values(driversTiming.Lines)
-							.sort(sortPos)
-							.map((timingDriver, index) => (
-								<TrackMapDriver
-									key={`trackmap.driver.${timingDriver.RacingNumber}`}
-									position={index + 1}
-									driver={drivers[timingDriver.RacingNumber]}
-									timingDriver={timingDriver}
-									selected={timingDriver.RacingNumber === selectedNr}
-									onSelect={() => handleSelectDriver(timingDriver.RacingNumber)}
-								/>
-							))}
-					</AnimatePresence>
-				)}
-			</div>
-
-			<div className="flex min-h-0 flex-col md:flex-1">
-				<div className="flex flex-wrap items-center justify-end gap-3 px-3 pt-2 pb-0">
-					<label className="flex items-center gap-2 text-xs text-zinc-400">
-						<input
-							type="checkbox"
-							checked={smoothPositionsSetting}
-							onChange={(e) => setSmoothPositions(e.target.checked)}
-						/>
-						<span>Smooth positions</span>
-						{smoothPositionsSetting && smoothPositions.delayMs > 0 && (
-							<span className="tabular-nums text-zinc-500">
-								(effective: ~
-								{((smoothPositions.pageDelayMs + smoothPositions.extraDelayMs) / 1000).toFixed(1)}s
-								{pageDelay > 0 ? `, extra: ~${(smoothPositions.extraDelayMs / 1000).toFixed(1)}s` : ""}
-								)
-							</span>
-						)}
-					</label>
-					<DataAvailability />
-				</div>
-
-				<div className="p-2 md:p-3" style={{ height: circleHeight }}>
-					{selectedTimingDriver ? (
-						<div className="h-full">
-							<TrackCircle
-								selectedNr={selectedNr}
-								driverLabel={selectedDriver ? selectedDriver.Tla : leaderTimingDriver?.RacingNumber ?? undefined}
-								sectors={selectedTimingDriver.Sectors}
-								onSelectDriver={handleSelectDriver}
-								smooth={smoothPositions}
-							/>
+		<div className="tmap" style={{ gridTemplateColumns: sectorsPanel ? "560px minmax(0,1fr) 330px" : "560px minmax(0,1fr)" }}>
+			<div className="wb-panel">
+				<div className="wb-panel-h"><h3>Running order</h3><span className="dash-muted">Click a driver to follow</span></div>
+				<motion.div className="dash-rows" layoutScroll>
+					{headers && (
+						<div className="dash-head" style={{ gridTemplateColumns: cols }}>
+							<span className="r">P</span><span>Driver</span><span>DRS</span><span className="r">+/−</span><span className="r">Interval</span><span className="r">Leader</span><span className="r">Last</span><span className="r">Best</span>
+							{showEst && <span className="r">Est.</span>}
 						</div>
-					) : (
-						<div className="h-64 w-full animate-pulse rounded-lg bg-zinc-800" />
 					)}
-				</div>
-
-				<div
-					onPointerDown={startResize}
-					className="group flex h-3 shrink-0 cursor-row-resize items-center justify-center bg-zinc-950/40 hover:bg-white/5"
-					title="Drag to resize"
-				>
-					<div className="h-1 w-12 rounded-full bg-zinc-800 group-hover:bg-zinc-600" />
-				</div>
-
-				<div className="min-h-0 flex-1">
-					<Map
-						highlightDriver={selectedNr ?? undefined}
-						smoothPositions={smoothPositions.enabled ? smoothPositions : null}
-						totalSegmentsForSmooth={totalSegments}
-					/>
-				</div>
+					{board.cars.map((car, index) => {
+						const change = car.gridPos ? car.gridPos - car.pos : undefined;
+						const drs = drsStyle(car.drs);
+						const on = car.nr === selected?.nr;
+						const rings = [on ? "inset 0 0 0 1px var(--color-text-muted)" : car.fastest ? "inset 2px 0 0 var(--sector-best)" : "", favorites.includes(car.nr) ? "inset 3px 0 0 var(--sector-personal)" : ""].filter(Boolean);
+						return (
+							<motion.div layout="position" transition={{ layout: { duration: 0.45, ease: "easeOut" } }} key={car.nr} className="dash-row" style={{ gridTemplateColumns: cols, height: 30, background: on ? "var(--color-row-selected)" : `color-mix(in srgb, ${car.color} ${index % 2 ? 7 : 11}%, transparent)`, boxShadow: rings.join(", ") || "none", ["--team" as string]: car.color }} onClick={() => setFocus(car.nr)}>
+								<span className="r pos">{car.pos}</span>
+								<DriverCell color={car.color} tla={car.tla} number={car.nr} />
+								<span className={drs.label === "PIT" ? "dash-drs pit" : "dash-drs"} style={drs.label === "PIT" ? undefined : { borderColor: drs.color, color: drs.color }}>{drs.label}</span>
+								<span className="r" style={{ color: change && change > 0 ? "var(--sector-personal)" : change && change < 0 ? "var(--color-danger)" : "var(--color-text-muted)" }}>{change === undefined ? `${car.laps}L` : change > 0 ? `+${change}` : change < 0 ? String(change) : "-"}</span>
+								<span className="r" style={{ color: car.pos !== 1 && car.catching ? "var(--sector-personal)" : undefined }}>{car.pos === 1 ? `LAP ${board.lapCount?.CurrentLap ?? "—"}` : car.intervalText}</span>
+								<span className="r">{car.pos === 1 ? "" : car.gapText}</span>
+								<span className="r" style={{ color: lapColor(car.lastOverall, car.lastPersonal) }}>{car.lastLap}</span>
+								<span className="r" style={{ color: car.fastest ? "var(--sector-best)" : "var(--color-text-muted)" }}>{car.bestLap}</span>
+								{showEst && <span className="r est">{(() => { const ms = estimateCurrentLap(timing?.Lines[car.nr] ?? null, refModel).ms; return ms != null ? formatLapTimeMs(ms) : "—"; })()}</span>}
+							</motion.div>
+						);
+					})}
+				</motion.div>
 			</div>
-
-			<SectorPanel
-				timingDriver={selectedTimingDriver}
-				timingStatsDriver={selectedTimingStatsDriver}
-			/>
+			<div className="tmap-mid">
+				<div className="wb-panel" style={{ height: circleHeight }}>
+					<div className="wb-panel-h">
+						<h3>Lap circle</h3>
+						<span className="dash-muted">Lap fraction from gap to leader · start/finish at top</span>
+						<span className="dash-hint">{smooth.enabled ? `Smoothed · ${(smooth.extraDelayMs / 1000).toFixed(1)}s extra delay` : "Raw positions"}</span>
+					</div>
+					<div className="ring-wrap"><TrackRing cars={placed} selected={selected?.nr} ghosts={ghosts} interval={selected?.intervalText ?? ""} /></div>
+				</div>
+				<div onPointerDown={() => { h0.current = circleHeight; }}>
+					<ResizeHandle axis="y" onDrag={(delta) => setCircle(h0.current + delta)} onReset={resetCircle} />
+				</div>
+				<div className="tmap-circuit"><Map highlightDriver={selected?.nr} smoothPositions={smooth.enabled ? smooth : null} totalSegmentsForSmooth={total} /></div>
+			</div>
+			{sectorsPanel && (
+				<SectorPanel timingDriver={selected ? timing?.Lines[selected.nr] : undefined} timingStatsDriver={selected ? stats?.Lines[selected.nr] : undefined} />
+			)}
 		</div>
 	);
 }
 
-type TrackMapDriverProps = {
-	position: number;
-	driver: Driver;
-	timingDriver: TimingDataDriver;
-	selected: boolean;
-	onSelect: () => void;
-};
-
-const hasDRS = (drs: number) => drs > 9;
-
-const possibleDRS = (drs: number) => drs === 8;
-
-const inDangerZone = (position: number, sessionPart: number) => {
-	switch (sessionPart) {
-		case 1:
-			return position > 15;
-		case 2:
-			return position > 10;
-		case 3:
-		default:
-			return false;
-	}
-};
-
-const TrackMapDriver = ({ position, driver, timingDriver, selected, onSelect }: TrackMapDriverProps) => {
-	const sessionPart = useDataStore((state) => state.state?.TimingData?.SessionPart);
-	const timingStatsDriver = useDataStore((state) => state.state?.TimingStats?.Lines[driver.RacingNumber]);
-	const appTimingDriver = useDataStore((state) => state.state?.TimingAppData?.Lines[driver.RacingNumber]);
-	const hasFastest = timingStatsDriver?.PersonalBestLapTime.Position == 1;
-
-	const carData = useDataStore((state) => (state?.carsData ? state.carsData[driver.RacingNumber].Channels : undefined));
-
-	const favoriteDriver = useSettingsStore((state) => state.favoriteDrivers.includes(driver.RacingNumber));
-	const showEstimatedLap = useSettingsStore((state) => state.showEstimatedLap);
-	const backgroundColor = darkenTeamColor(driver.TeamColour);
-
+function TrackControls() {
+	const smooth = useSettingsStore((s) => s.smoothPositions);
+	const setSmooth = useSettingsStore((s) => s.setSmoothPositions);
+	const ghosts = useWorkbenchStore((s) => s.pitGhosts);
+	const setGhosts = useWorkbenchStore((s) => s.setPitGhosts);
+	const sectors = useWorkbenchStore((s) => s.sectorsPanel);
+	const setSectors = useWorkbenchStore((s) => s.setSectorsPanel);
 	return (
-		<motion.button
-			type="button"
-			onClick={onSelect}
-			whileHover={{ scale: 1.01 }}
-			whileTap={{ scale: 0.99 }}
-			layout="position"
-			aria-pressed={selected}
-			className={clsx("flex w-full cursor-pointer flex-col gap-1 rounded-lg p-1.5 text-left transition-colors select-none", {
-				"opacity-50": timingDriver.KnockedOut || timingDriver.Retired || timingDriver.Stopped,
-				"ring-1 ring-sky-400/60": favoriteDriver,
-				"ring-2 ring-violet-400/60": hasFastest,
-				"ring-2 ring-red-500/70": sessionPart != undefined && inDangerZone(position, sessionPart),
-				"ring-2 ring-white/35": selected,
-			})}
-			style={{ backgroundColor }}
-		>
-			<div
-				className="grid items-center gap-2"
-				style={{
-					gridTemplateColumns: showEstimatedLap
-						? "5.5rem 3.5rem 4rem 5rem 5rem 5.5rem"
-						: "5.5rem 3.5rem 4rem 5rem 5rem",
-				}}
-			>
-				<DriverTag className="min-w-full!" short={driver.Tla} teamColor={driver.TeamColour} position={position} />
-				<DriverDRS
-					on={carData ? hasDRS(carData[45] ?? 0) : false}
-					possible={carData ? possibleDRS(carData[45] ?? 0) : false}
-					inPit={timingDriver.InPit}
-					pitOut={timingDriver.PitOut}
-				/>
-				<DriverInfo timingDriver={timingDriver} gridPos={appTimingDriver ? parseInt(appTimingDriver.GridPos) : 0} />
-				<DriverGap timingDriver={timingDriver} sessionPart={sessionPart} />
-				<DriverLapTime last={timingDriver.LastLapTime} best={timingDriver.BestLapTime} hasFastest={hasFastest} inPit={timingDriver.InPit} />
-				{showEstimatedLap && <DriverEstimatedLap timingDriver={timingDriver} compact />}
-			</div>
-		</motion.button>
+		<>
+			<Switch size="sm" on={smooth} label="Smooth positions" onChange={setSmooth} />
+			<Switch size="sm" on={ghosts} label="Pit rejoin ghosts" onChange={setGhosts} />
+			<Switch size="sm" on={sectors} label="Sectors panel" onChange={setSectors} />
+		</>
 	);
-};
-
-const SkeletonDriver = () => {
-	const showEstimatedLap = useSettingsStore((state) => state.showEstimatedLap);
-	const animateClass = "h-8 animate-pulse rounded-md bg-zinc-800";
-
-	return (
-		<div
-			className="grid place-items-center items-center gap-1 p-1"
-			style={{
-				gridTemplateColumns: showEstimatedLap
-					? "5.5rem 3.5rem 4rem 5rem 5rem 5.5rem"
-					: "5.5rem 3.5rem 4rem 5rem 5rem",
-			}}
-		>
-			<div className={animateClass} style={{ width: "100%" }} />
-
-			<div className={animateClass} style={{ width: "90%" }} />
-
-			{new Array(2).fill(null).map((_, index) => (
-				<div className="flex w-full flex-col gap-1" key={`skeleton.${index}`}>
-					<div className={clsx(animateClass, "h-4!")} />
-					<div className={clsx(animateClass, "h-3! w-2/3")} />
-				</div>
-			))}
-
-			<div className="flex w-full flex-col gap-1">
-				<div className={clsx(animateClass, "h-3! w-4/5")} />
-				<div className={clsx(animateClass, "h-4!")} />
-			</div>
-
-			{showEstimatedLap && (
-				<div className="flex w-full flex-col gap-1">
-					<div className={clsx(animateClass, "h-4!")} />
-					<div className={clsx(animateClass, "h-3! w-2/3")} />
-				</div>
-			)}
-		</div>
-	);
-};
+}

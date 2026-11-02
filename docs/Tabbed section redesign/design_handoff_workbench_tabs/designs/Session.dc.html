@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mock-race.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#1b1b1a;font-family:"Inter",system-ui,sans-serif} p{margin:0}
+a{color:#ededea} a:hover{color:#ffffff}
+</style>
+</helmet>
+<div data-screen-label="Session" style="width:1920px;height:1080px;display:flex;overflow:hidden;background:#1b1b1a;color:#ededea;font-family:'Inter',system-ui,sans-serif;font-size:14px">
+  <aside style="width:56px;background:#141413;padding:16px 8px;display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:center;padding:4px 0 20px"><span style="display:flex;padding:4.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span></div>
+    <nav style="display:flex;flex-direction:column;gap:2.4px">
+      <div title="Timing" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;background:#242423;color:#ededea"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 12h16M12 4v16M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Analysis" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 19V10M10 19V5M16 19v-7M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Data" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+    </nav>
+    <div style="margin-top:auto"><div title="Settings" style="display:flex;width:40px;justify-content:center;padding:8.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.2M12 18.8V21M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3 12h2.2M18.8 12H21M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div>
+  </aside>
+  <div style="width:220px;flex-shrink:0;border-right:1px solid #34332f;background:#141413;padding:16px 9.6px">
+    <h2 style="margin:0 8px 16px;font-size:17.6px">Timing</h2>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;margin:16px 9.6px 5.6px">Views</div>
+    <sc-for list="{{ subnav }}" as="it" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;font-weight:500;white-space:nowrap;color:{{ it.color }};background:{{ it.bg }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 4h12v16H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg><span>{{ it.label }}</span><sc-if value="{{ it.badge }}"><span style="margin-left:auto;background:#e8e6e1;color:#1b1b1a;border-radius:999px;font-size:10.4px;padding:.8px 6.4px;font-weight:700">1</span></sc-if></div></sc-for>
+  </div>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="background:#141413;border-bottom:1px solid #34332f;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:20px;padding:8px 14px;white-space:nowrap">
+        <div style="display:flex;align-items:center;gap:10px"><img src="web/public/country-flags/sgp.svg" alt="SGP" style="width:24px;height:16px;border-radius:2px;object-fit:cover"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Grand Prix</span><span style="font-size:13.5px;font-weight:600">Singapore Grand Prix ▾</span></div><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Session</span><span style="font-size:13.5px;font-weight:600">Race ▾</span></div></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Now</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">21:07:03</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Remaining</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">00:58:12</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Lap</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">38 <span style="color:#9a968d;font-weight:500">/ 62</span></strong></div>
+        <span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(134,239,172,.12);color:#86efac;font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#86efac"></span>Track clear</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12.5px;font-variant-numeric:tabular-nums"><span><span style="color:#9a968d">TRC </span>33°</span><span><span style="color:#9a968d">AIR </span>29°</span><span><span style="color:#9a968d">HUM </span>76%</span><span><span style="color:#9a968d">RAIN </span>No</span><span><span style="color:#9a968d">WIND </span>1.4 m/s NE</span></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:9px;height:9px;border-radius:50%;background:#86efac"></span>
+          <span style="display:flex;align-items:center;gap:4px;border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 4px 2px 8px;font-size:12.5px"><span style="color:#9a968d">Delay</span><span style="min-width:22px;text-align:right">0s</span><svg width="16" height="16" viewBox="0 0 10 14"><rect x="7" width="3" height="14" rx="1.5" fill="#ededea"></rect><rect width="3" height="14" rx="1.5" fill="#ededea"></rect></svg></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>GPS<span style="color:#9a968d">·DB</span></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>Telemetry<span style="color:#9a968d">·DB</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #34332f;white-space:nowrap">
+        <span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Play</span><span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 8px;font-size:12.5px">1× ▾</span><span style="font-variant-numeric:tabular-nums;font-size:12.5px">1:04:11</span>
+        <div style="flex:1;position:relative;height:16px;display:flex;align-items:center"><div style="position:absolute;left:0;right:0;height:4px;border-radius:2px;background:#34332f"></div><div style="position:absolute;left:0;width:57%;height:4px;border-radius:2px;background:#e8e6e1"></div><div style="position:absolute;left:57%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e8e6e1"></div></div>
+        <span style="font-variant-numeric:tabular-nums;font-size:12.5px;color:#9a968d">1:52:40</span><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">5 Oct 2025, 21:07:03</span><span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Live</span>
+      </div>
+    </div>
+        <div style="display:flex;align-items:stretch;height:38px;border-bottom:1px solid #34332f;background:#141413;flex-shrink:0;white-space:nowrap">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="{{ t.href }}" style="display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid #34332f;font-size:13.5px;font-weight:500;margin-bottom:-1px;text-decoration:none;color:{{ t.color }};background:{{ t.bg }};box-shadow:{{ t.shadow }}">{{ t.title }}<span style="opacity:{{ t.xOp }};font-size:11px">✕</span></a></sc-for>
+      <div style="display:flex;align-items:center;justify-content:center;width:38px;color:#9a968d">＋</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 10px">
+        <div style="display:flex;align-items:center;gap:8px;border:1px solid #34332f;border-radius:16px;background:#242423;padding:3px 10px;width:280px"><svg viewBox="0 0 24 24" style="width:14px;height:14px;color:#9a968d"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg><input placeholder="Search session settings" value="{{ q }}" onInput="{{ setQ }}" style="flex:1;border:none;background:transparent;outline:none;color:#ededea;font:13px 'Inter',sans-serif;padding:2px 0"></div>
+      </div>
+    </div>
+    <div style="flex:1;min-height:0;display:flex">
+      <div style="width:220px;flex-shrink:0;border-right:1px solid #34332f;background:#141413;padding:16px 9.6px">
+        <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;margin:0 9.6px 5.6px">Sections</div>
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7"><div onClick="{{ n.go }}" style="cursor:pointer;display:flex;align-items:center;padding:8px 9.6px;border-radius:10px;font-size:14px;font-weight:500;white-space:nowrap;color:{{ n.color }};background:{{ n.bg }}">{{ n.label }}<span style="margin-left:auto;font-size:11px;color:#9a968d">{{ n.count }}</span></div></sc-for>
+        <div style="margin:18px 9.6px 0;font-size:12px;line-height:1.45;color:#9a968d">These apply to every timing tab in this session and are saved in this browser.</div>
+      </div>
+      <div ref="{{ scrollRef }}" style="flex:1;min-width:0;overflow:auto;padding:24px 32px 48px">
+        <div style="max-width:820px">
+          <sc-if value="{{ noHits }}"><div style="padding:40px 0;color:#9a968d">No settings match “{{ q }}”.</div></sc-if>
+          <sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
+            <div data-sec="{{ s.id }}" style="margin-bottom:28px">
+              <h3 style="margin:0 0 4px;font-size:15.2px">{{ s.title }}</h3>
+              <sc-if value="{{ s.intro }}"><p style="margin:0 0 6px;font-size:12.5px;line-height:1.5;color:#9a968d;text-wrap:pretty">{{ s.intro }}</p></sc-if>
+              <sc-for list="{{ s.items }}" as="it">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 0;border-bottom:1px solid #34332f;font-size:14px">
+                  <div style="flex:1;min-width:0"><div>{{ it.label }}</div><sc-if value="{{ it.desc }}"><small style="display:block;color:#9a968d;margin-top:2.4px;font-size:12.5px;line-height:1.45;text-wrap:pretty">{{ it.desc }}</small></sc-if></div>
+                  <div style="flex-shrink:0;display:flex;align-items:center;gap:8px">
+                    <sc-if value="{{ it.isToggle }}"><span onClick="{{ it.toggle }}" style="cursor:pointer;width:34px;height:20px;border-radius:999px;position:relative;display:block;background:{{ it.track }}"><span style="position:absolute;top:3px;width:14px;height:14px;border-radius:50%;background:#1b1b1a;left:{{ it.knob }}"></span></span></sc-if>
+                    <sc-if value="{{ it.isSeg }}"><div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px"><sc-for list="{{ it.opts }}" as="o"><span onClick="{{ o.on }}" style="cursor:pointer;padding:4px 12px;border-radius:5px;font-size:12.5px;font-weight:600;white-space:nowrap;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div></sc-if>
+                    <sc-if value="{{ it.isNum }}"><span style="display:flex;align-items:center;border:1px solid #34332f;border-radius:6px;background:#242423"><span onClick="{{ it.dec }}" style="cursor:pointer;padding:3px 9px;color:#9a968d">−</span><input type="number" value="{{ it.value }}" onChange="{{ it.set }}" style="width:52px;border:none;background:transparent;color:#ededea;font:600 13px 'Inter',sans-serif;text-align:right;font-variant-numeric:tabular-nums;outline:none;padding:4px 0"><span style="font-size:12px;color:#9a968d;padding-left:3px">{{ it.unit }}</span><span onClick="{{ it.inc }}" style="cursor:pointer;padding:3px 9px;color:#9a968d">+</span></span></sc-if>
+                    <sc-if value="{{ it.isSlider }}"><input type="range" min="0" max="100" value="{{ it.value }}" onInput="{{ it.set }}" style="width:180px;accent-color:#e8e6e1;opacity:{{ it.op }}"><span style="width:36px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:#b3afa6">{{ it.value }}%</span></sc-if>
+                    <sc-if value="{{ it.isDelay }}"><span onClick="{{ it.pause }}" title="{{ it.pauseTitle }}" style="cursor:pointer;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#2c2b28">{{ it.pauseIcon }}</span><span style="display:flex;align-items:center;border:1px solid #34332f;border-radius:6px;background:#242423"><input type="number" value="{{ it.value }}" onChange="{{ it.set }}" style="width:56px;border:none;background:transparent;color:#ededea;font:600 13px 'Inter',sans-serif;text-align:right;outline:none;padding:4px 0"><span style="font-size:12px;color:#9a968d;padding:0 8px 0 3px">s</span></span><span onClick="{{ it.reset }}" style="cursor:pointer;padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:600;color:#e5584f;box-shadow:inset 0 0 0 1px #e5584f">Reset</span></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ s.isFav }}">
+                <div style="padding:12px 0;border-bottom:1px solid #34332f">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    <sc-for list="{{ favs }}" as="f"><span onClick="{{ f.toggle }}" style="cursor:pointer;display:flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 8px;border-radius:6px;font-size:13px;font-variant-numeric:tabular-nums;background:{{ f.bg }};box-shadow:{{ f.bd }};color:{{ f.fg }}"><span style="width:3px;height:14px;border-radius:2px;background:{{ f.hex }}"></span><b style="letter-spacing:.02em">{{ f.tla }}</b><span style="font-size:11px;color:#9a968d">{{ f.nr }}</span></span></sc-for>
+                  </div>
+                  <div style="margin-top:10px;font-size:12.5px;color:#9a968d">{{ favNote }}</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+  <aside style="width:48px;flex-shrink:0;border-left:1px solid #34332f;background:#141413;display:flex;flex-direction:column;align-items:center;padding-top:8px"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.04em;color:#9a968d;padding:6.4px 0">Properties</span></aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  state = { M: null, q: "", sec: "visual",
+    v: { carMetrics: false, cornerNumbers: false, tableHeaders: true, bestSectors: true, miniSectors: true, estLap: false, interval: "previous", oled: false, scColors: true,
+      chime: false, chimeVol: 50, stintPit: 30, pitGreen: 28.5, pitSC: 14, pitVSC: 19.5, speed: "metric", delay: 0, delayPaused: false },
+    favs: ["ALO"] };
+  scrollRef = React.createRef();
+  componentDidMount() { const go = () => (window.F1Mock ? this.setState({ M: window.F1Mock }) : setTimeout(go, 30)); go(); }
+  set(patch) { this.setState((s) => ({ v: { ...s.v, ...patch } })); }
+  go(id) { this.setState({ sec: id }); const el = this.scrollRef.current; const t = el && el.querySelector('[data-sec="' + id + '"]'); if (el && t) el.scrollTo({ top: t.offsetTop - 24, behavior: "smooth" }); }
+  renderVals() {
+    const S = this.state, V = S.v;
+    const TABS = [["Dashboard", "Dashboard%201d%20Sector%20Board%20Groups.dc.html"], ["Track Map", "Track%20Map.dc.html"], ["Standings", "Standings.dc.html"], ["Stint graph", "Stint%20Graph.dc.html"], ["Session", "Session.dc.html"]];
+    const ACTIVE = "Session";
+    const tabs = TABS.map(([title, href]) => { const a = title === ACTIVE; return { title, href, color: a ? "#ededea" : "#9a968d", bg: a ? "#1b1b1a" : "transparent", shadow: a ? "inset 0 2px 0 #e8e6e1" : "none", xOp: a ? 0.6 : 0.3 }; });
+    const subnav = ["Dashboard", "Track Map", "Standings", "Weather", "Session"].map((label) => ({ label, badge: label === "Weather", color: label === ACTIVE ? "#ededea" : "#9a968d", bg: label === ACTIVE ? "#242423" : "transparent" }));
+    const on = { bg: "#e8e6e1", fg: "#1b1b1a" }, off = { bg: "transparent", fg: "#9a968d" };
+    const T = (k, label, desc) => ({ isToggle: true, label, desc, track: V[k] ? "#e8e6e1" : "#4a4843", knob: V[k] ? "17px" : "3px", toggle: () => this.set({ [k]: !V[k] }) });
+    const G = (k, label, desc, opts) => ({ isSeg: true, label, desc, opts: opts.map(([val, l]) => ({ label: l, ...(V[k] === val ? on : off), on: () => this.set({ [k]: val }) })) });
+    const N = (k, label, desc, unit, step, min, max) => ({ isNum: true, label, desc, unit, value: V[k],
+      dec: () => this.set({ [k]: Math.max(min, +(V[k] - step).toFixed(1)) }), inc: () => this.set({ [k]: Math.min(max, +(V[k] + step).toFixed(1)) }),
+      set: (e) => { const n = parseFloat(e.target.value); if (!isNaN(n)) this.set({ [k]: Math.max(min, Math.min(max, n)) }); } });
+    const all = [
+      { id: "visual", title: "Visual", items: [
+        T("carMetrics", "Car metrics", "Gear, speed, throttle, brake and RPM columns on the leaderboard."),
+        T("tableHeaders", "Table headers", "Column headers above driver tables."),
+        T("miniSectors", "Mini-sectors", "Segment bars inside each sector."),
+        T("bestSectors", "Best sectors", "Each driver's best sector time next to the live one."),
+        T("estLap", "Estimated current lap", "Projected lap time column on Dashboard and Track Map."),
+        T("cornerNumbers", "Corner numbers on track map", ""),
+        G("interval", "Main interval", "Which gap is the large number in the gap column.", [["previous", "Car ahead"], ["leader", "Leader"]]),
+        T("oled", "OLED mode", "Pure black background behind timing panels."),
+        T("scColors", "Safety car colours", "Tint the track status and map while SC or VSC is out."),
+      ] },
+      { id: "race-control", title: "Race control", items: [
+        T("chime", "Chime on new message", "Plays when a race control message arrives."),
+        { isSlider: true, label: "Chime volume", desc: V.chime ? "" : "Turn the chime on to use this.", value: V.chimeVol, op: V.chime ? 1 : 0.4, set: (e) => this.set({ chimeVol: +e.target.value }) },
+      ] },
+      { id: "favorites", title: "Favourite drivers", intro: "Favourites get a subtle highlight in tables, feeds and radio lists.", isFav: true, items: [] },
+      { id: "pit", title: "Pit projection", intro: "Default time lost for the pit rejoin columns and ghosts. Each tab can still override them.", items: [
+        N("pitGreen", "Green flag stop", "Pit lane plus stationary time at racing speed.", "s", 0.5, 0, 60),
+        N("pitSC", "Under safety car", "", "s", 0.5, 0, 60),
+        N("pitVSC", "Under virtual safety car", "", "s", 0.5, 0, 60),
+      ] },
+      { id: "stints", title: "Stint detection", intro: "Stints are consecutive laps without entering the pits.", items: [
+        N("stintPit", "Max pit time to keep the same stint", "Stops shorter than this (for example a drive-through) do not start a new stint.", "s", 1, 0, 300),
+      ] },
+      { id: "units", title: "Units", items: [G("speed", "Speed", "", [["metric", "km/h"], ["imperial", "mph"]])] },
+      { id: "delay", title: "Delay", intro: "Show data this many seconds behind the live edge, to line up with a TV or stream. The same control sits in the transport bar.", items: [
+        { isDelay: true, label: "Delay", desc: V.delayPaused ? "Counting up — press play when your stream catches up." : "", value: V.delay, pauseIcon: V.delayPaused ? "▶" : "❚❚", pauseTitle: V.delayPaused ? "Stop counting" : "Pause to count up the delay",
+          pause: () => this.set({ delayPaused: !V.delayPaused }), set: (e) => { const n = parseInt(e.target.value, 10); if (!isNaN(n)) this.set({ delay: Math.max(0, n) }); }, reset: () => this.set({ delay: 0, delayPaused: false }) },
+      ] },
+    ];
+    const q = S.q.trim().toLowerCase();
+    const sections = all.map((s) => {
+      const hitTitle = !q || s.title.toLowerCase().includes(q);
+      const items = s.items.filter((i) => hitTitle || (i.label + " " + (i.desc || "")).toLowerCase().includes(q)).map((i) => ({ isToggle: false, isSeg: false, isNum: false, isSlider: false, isDelay: false, ...i }));
+      return { ...s, intro: s.intro || "", items, isFav: !!s.isFav && (hitTitle || "favourite drivers highlight".includes(q)), show: items.length > 0 || (s.isFav && hitTitle) };
+    }).filter((s) => s.show);
+    const nav = all.map((s) => { const vis = sections.find((x) => x.id === s.id); return { label: s.title, count: vis ? "" : "–", color: S.sec === s.id ? "#ededea" : vis ? "#9a968d" : "#5a5852", bg: S.sec === s.id ? "#242423" : "transparent", go: () => this.go(s.id) }; });
+    const M = S.M;
+    const favs = M ? M.drivers.map((d) => { const f = S.favs.includes(d.tla); return { tla: d.tla, nr: d.nr, hex: "#" + d.color, bg: f ? "#3a3935" : "#242423", bd: f ? "inset 0 0 0 1px #9a968d" : "inset 0 0 0 1px #34332f", fg: f ? "#ededea" : "#b3afa6",
+      toggle: () => this.setState((s) => ({ favs: s.favs.includes(d.tla) ? s.favs.filter((x) => x !== d.tla) : [...s.favs, d.tla] })) }; }) : [];
+    return { tabs, subnav, q: S.q, setQ: (e) => this.setState({ q: e.target.value }), sections, nav, noHits: sections.length === 0, favs, scrollRef: this.scrollRef,
+      favNote: S.favs.length ? S.favs.length + " selected · click to add or remove" : "None selected · click drivers to add them" };
+  }
+}
+</script>
+</body>
+</html>

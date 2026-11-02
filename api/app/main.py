@@ -97,6 +97,11 @@ async def timing_schedule(path: str, request: Request) -> StreamingResponse:
     return await _forward(request, settings.timing_schedule_upstream.rstrip("/"), path)
 
 
+@app.api_route("/f1-static/{path:path}", methods=["GET"], include_in_schema=False)
+async def f1_static(path: str, request: Request) -> StreamingResponse:
+    return await _forward(request, "https://livetiming.formula1.com/static", path)
+
+
 def _mount_web(application: FastAPI, dist: Path) -> None:
     assets = dist / "assets"
     if assets.is_dir():

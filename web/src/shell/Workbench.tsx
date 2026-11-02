@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { logout, type User } from "../api";
+import { useReplayStore } from "@/stores/useReplayStore";
+import { useSettingsStore } from "@/stores/useSettingsStore";
 import { DashPage } from "../views/DashPages";
+import { LiveSessionNav } from "./LiveSessionNav";
 import { SECTIONS, SETTINGS_ICON, findItem, findSection, kindForPath, type ViewKind } from "./nav";
 import { setPathOpener } from "./openPath";
 import { PropertiesRail } from "./PropertiesRail";
 import { SettingsPanel } from "./SettingsPanel";
 import { readJson, writeJson } from "./storage";
+import { ActiveTabControls, TabControlsProvider } from "./tabControls";
 import { TimingPane, TimingSession } from "./TimingSession";
+import { EntryGate } from "./EntryGate";
 import { TransportBar } from "./TransportBar";
 
 type Tab = { id: string; kind: ViewKind; title: string; unread: number };
@@ -17,7 +22,8 @@ type Props = { user: User; onSignedOut: () => void };
 export function Workbench({ user, onSignedOut }: Props) {
   const [sectionId, setSectionId] = useState(readJson("f1a.section", "timing"));
   const [settings, setSettings] = useState(false);
-  const [collapsed, setCollapsed] = useState(readJson("f1a.aside", false));
+  const [collapsed, setCollapsed] = useState(readJson("f1a.aside", true));
+  const [subnavCollapsed, setSubnavCollapsed] = useState(readJson("f1a.subnav", true));
   const [tabs, setTabs] = useState<Tab[]>(() => readJson<Tab[]>("f1a.tabs", []));
   const [activeId, setActiveId] = useState<string | null>(() => readJson<string | null>("f1a.active", null));
   const [wizard, setWizard] = useState(false);
@@ -26,6 +32,7 @@ export function Workbench({ user, onSignedOut }: Props) {
   const [propsTab, setPropsTab] = useState<PropsTab>("session");
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [seen, setSeen] = useState<ViewKind[]>(() => readJson<ViewKind[]>("f1a.seen", []));
+  const presentationFocus = useSettingsStore((s) => s.presentationFocus);
 
   const section = SECTIONS.find((item) => item.id === sectionId) ?? SECTIONS[0];
   const active = tabs.find((tab) => tab.id === activeId) ?? null;
@@ -106,14 +113,24 @@ export function Workbench({ user, onSignedOut }: Props) {
     return counts;
   }, [unreadFor]);
 
+  function openLive() {
+    const replay = useReplayStore.getState();
+    if (replay.mode !== "live") {
+      writeJson("f1a.transport", { mode: "live", sessionId: replay.sessionId });
+      replay.setPlaying(false);
+      replay.stopReplay();
+    }
+    openKind("dashboard");
+  }
+
   async function signOut() {
     await logout();
     onSignedOut();
   }
 
   return (
-    <div className="app-shell">
-      <aside className={`aside${collapsed ? " collapsed" : ""}`}>
+    <div className={`app-shell${presentationFocus ? " presentation-focus" : ""}`}>
+      {!presentationFocus && <aside className={`aside${collapsed ? " collapsed" : ""}`}>
         <div className="aside-header">
           <button type="button" className="ghost" aria-label="Collapse navigation" onClick={() => {
             const next = !collapsed;
@@ -147,26 +164,48 @@ export function Workbench({ user, onSignedOut }: Props) {
           })}
         </nav>
         <div className="aside-foot">
+          <LiveSessionNav onOpen={openLive} />
           <button type="button" title="Settings" className={`nav-row${settings ? " active" : ""}`} onClick={() => setSettings(true)}>
             <Icon d={SETTINGS_ICON} />
             <span className="label">Settings</span>
           </button>
           <div className="aside-user muted">{user.email}</div>
         </div>
-      </aside>
+      </aside>}
 
-      {!settings && (
-        <div className="subnav">
-          <h2>{section.label}</h2>
-          <div className="group">Views</div>
+      {!presentationFocus && !settings && (
+        <div className={`subnav${subnavCollapsed ? " collapsed" : ""}`}>
+          <div className="subnav-header">
+            <button
+              type="button"
+              className="ghost"
+              aria-label={subnavCollapsed ? "Expand views" : "Fold views"}
+              title={subnavCollapsed ? "Expand views" : "Fold views"}
+              onClick={() => {
+                const next = !subnavCollapsed;
+                setSubnavCollapsed(next);
+                writeJson("f1a.subnav", next);
+              }}
+            >
+              <Icon d={subnavCollapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+            </button>
+            <h2 className="label">{section.label}</h2>
+          </div>
+          <div className="group label">Views</div>
           {section.items.map((item) => {
             const unread = unreadFor(item.kind);
             const selected = active?.kind === item.kind;
             return (
-              <button key={item.kind} type="button" className={`nav-row${selected ? " active" : ""}`} onClick={() => openKind(item.kind)}>
-                <Icon d="M6 4h12v16H6z" />
-                <span>{item.label}</span>
-                {unread > 0 && <span className="badge">{unread}</span>}
+              <button
+                key={item.kind}
+                type="button"
+                title={item.label}
+                className={`nav-row${selected ? " active" : ""}`}
+                onClick={() => openKind(item.kind)}
+              >
+                <Icon d={item.icon} />
+                <span className="label">{item.label}</span>
+                {unread > 0 && <span className="badge label">{unread}</span>}
               </button>
             );
           })}
@@ -174,12 +213,15 @@ export function Workbench({ user, onSignedOut }: Props) {
       )}
 
       <main className="workspace">
+        <TabControlsProvider>
+        <TimingSession>
         <TransportBar />
         {settings && (
           <SettingsPanel user={user} saveError={null} onSignOut={() => void signOut()} />
         )}
         <div className={settings ? "workspace-body hidden" : "workspace-body"}>
-            <div className="tabbar">
+            <EntryGate />
+            <div className={presentationFocus ? "tabbar hidden" : "tabbar"}>
               {tabs.map((tab, index) => (
                 <button
                   key={tab.id}
@@ -212,25 +254,29 @@ export function Workbench({ user, onSignedOut }: Props) {
               <button type="button" className="tab add" aria-label="Open a view" onClick={() => setWizard(true)}>
                 ＋
               </button>
+              <ActiveTabControls kind={active?.kind ?? null} />
             </div>
             <div className="content">
-              <TimingSession>
                 {tabs.length === 0 && (
                   <div className="empty">No tabs open — use the + button to open a timing, analysis, or data view.</div>
                 )}
-                {tabs.map((tab) => (
-                  <div key={tab.id} className={tab.id === activeId ? "tab-view" : "tab-view hidden"}>
+                {tabs.map((tab) => {
+                  const redesigned = tab.kind === "dashboard" || tab.kind === "track-map" || tab.kind === "standings" || tab.kind === "stint" || tab.kind === "session";
+                  return (
+                  <div key={tab.id} className={tab.id === activeId ? `tab-view${redesigned ? " fill" : ""}` : "tab-view hidden"}>
                     <TimingPane path={findItem(tab.kind)?.path ?? "/dashboard"}>
                       <DashPage kind={tab.kind} />
                     </TimingPane>
                   </div>
-                ))}
-              </TimingSession>
+                  );
+                })}
             </div>
         </div>
+        </TimingSession>
+        </TabControlsProvider>
       </main>
 
-      {!settings && (
+      {!presentationFocus && !settings && (
         <PropertiesRail
           open={propsOpen}
           width={propsWidth}
@@ -257,7 +303,8 @@ export function Workbench({ user, onSignedOut }: Props) {
                 <div className="group">{group.label}</div>
                 {group.items.map((item) => (
                   <button key={item.kind} type="button" className="nav-row" onClick={() => openKind(item.kind)}>
-                    {item.label}
+                    <Icon d={item.icon} />
+                    <span>{item.label}</span>
                   </button>
                 ))}
               </div>

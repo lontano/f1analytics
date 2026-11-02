@@ -29,6 +29,11 @@ type DriverState = {
 	sectorWeights: DriverSectorWeights;
 	/** Last ingested sector.Value strings for change-detection. */
 	prevSectorValues: [string | null, string | null, string | null];
+	/** Segments per lap as seen at ingest; `abs = lap * total + index`. */
+	total: number;
+	lap: number;
+	/** Lap-continuous crossing history (survives lap wraps), oldest first. */
+	trail: { abs: number; ms: number }[];
 };
 
 type SegmentWeightStore = {
@@ -137,6 +142,9 @@ export const useSegmentWeightStore = create<SegmentWeightStore>((set, get) => ({
 					crossingWallMs: {},
 					sectorWeights: [null, null, null],
 					prevSectorValues: [null, null, null],
+					total: allSegs.length,
+					lap: 0,
+					trail: [],
 				};
 				anyChanged = true;
 			}
@@ -164,6 +172,10 @@ export const useSegmentWeightStore = create<SegmentWeightStore>((set, get) => ({
 				driverChanged = true;
 			}
 
+			let lap = prev.lap;
+			let trail = prev.trail;
+			const lapSegs = allSegs.length;
+
 			for (let i = 0; i < allSegs.length; i++) {
 				const status = allSegs[i]?.Status ?? 0;
 				// Compare against the mutable snapshot so lapWrapped resets are effective immediately.
@@ -171,8 +183,30 @@ export const useSegmentWeightStore = create<SegmentWeightStore>((set, get) => ({
 				if (status !== 0 && !wasPreviouslyActive) {
 					newCrossings[i] = nowMs;
 					driverChanged = true;
+
+					if (lapSegs > 0) {
+						let last: { abs: number; ms: number } | undefined = trail[trail.length - 1];
+						if (last && nowMs - last.ms > 60_000 && lap * lapSegs + i <= last.abs) {
+							trail = [];
+							lap = 0;
+							last = undefined;
+						}
+						let abs = lap * lapSegs + i;
+						if (last && abs < last.abs - lapSegs * 0.5) {
+							lap += 1;
+							abs += lapSegs;
+						}
+						if (!last || abs > last.abs) {
+							trail = trail === prev.trail ? [...trail] : trail;
+							trail.push({ abs, ms: nowMs });
+						}
+					}
 				}
 				newPrevStatuses[i] = status;
+			}
+
+			if (trail !== prev.trail && trail.length > lapSegs * 2 + 5) {
+				trail = trail.slice(-(lapSegs * 2));
 			}
 
 			// --- Detect sector completions and calibrate weights ---
@@ -215,6 +249,9 @@ export const useSegmentWeightStore = create<SegmentWeightStore>((set, get) => ({
 					crossingWallMs: newCrossings,
 					sectorWeights: newSectorWeights,
 					prevSectorValues: newPrevSectorValues,
+					total: lapSegs || prev.total,
+					lap,
+					trail,
 				};
 				anyChanged = true;
 			}

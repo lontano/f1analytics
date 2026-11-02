@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mock-race.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#1b1b1a;font-family:"Inter",system-ui,sans-serif} p{margin:0}
+a{color:#ededea} a:hover{color:#ffffff}
+</style>
+</helmet>
+<div data-screen-label="Stint graph" style="width:1920px;height:1080px;display:flex;overflow:hidden;background:#1b1b1a;color:#ededea;font-family:'Inter',system-ui,sans-serif;font-size:14px">
+  <aside style="width:56px;background:#141413;padding:16px 8px;display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:center;padding:4px 0 20px"><span style="display:flex;padding:4.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span></div>
+    <nav style="display:flex;flex-direction:column;gap:2.4px">
+      <div title="Timing" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 12h16M12 4v16M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Analysis" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;background:#242423;color:#ededea"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 19V10M10 19V5M16 19v-7M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Data" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+    </nav>
+    <div style="margin-top:auto"><div title="Settings" style="display:flex;width:40px;justify-content:center;padding:8.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.2M12 18.8V21M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3 12h2.2M18.8 12H21M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div>
+  </aside>
+  <div style="width:220px;flex-shrink:0;border-right:1px solid #34332f;background:#141413;padding:16px 9.6px">
+    <h2 style="margin:0 8px 16px;font-size:17.6px">Analysis</h2>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;margin:16px 9.6px 5.6px">Views</div>
+    <sc-for list="{{ subnav }}" as="it" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;font-weight:500;white-space:nowrap;color:{{ it.color }};background:{{ it.bg }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 4h12v16H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg><span>{{ it.label }}</span><sc-if value="{{ it.badge }}"><span style="margin-left:auto;background:#e8e6e1;color:#1b1b1a;border-radius:999px;font-size:10.4px;padding:.8px 6.4px;font-weight:700">1</span></sc-if></div></sc-for>
+  </div>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="background:#141413;border-bottom:1px solid #34332f;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:20px;padding:8px 14px;white-space:nowrap">
+        <div style="display:flex;align-items:center;gap:10px"><img src="web/public/country-flags/sgp.svg" alt="SGP" style="width:24px;height:16px;border-radius:2px;object-fit:cover"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Grand Prix</span><span style="font-size:13.5px;font-weight:600">Singapore Grand Prix ▾</span></div><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Session</span><span style="font-size:13.5px;font-weight:600">Race ▾</span></div></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Now</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">21:07:03</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Remaining</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">00:58:12</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Lap</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">38 <span style="color:#9a968d;font-weight:500">/ 62</span></strong></div>
+        <span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(134,239,172,.12);color:#86efac;font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#86efac"></span>Track clear</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12.5px;font-variant-numeric:tabular-nums"><span><span style="color:#9a968d">TRC </span>33°</span><span><span style="color:#9a968d">AIR </span>29°</span><span><span style="color:#9a968d">HUM </span>76%</span><span><span style="color:#9a968d">RAIN </span>No</span><span><span style="color:#9a968d">WIND </span>1.4 m/s NE</span></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:9px;height:9px;border-radius:50%;background:#86efac"></span>
+          <span style="display:flex;align-items:center;gap:4px;border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 4px 2px 8px;font-size:12.5px"><span style="color:#9a968d">Delay</span><span style="min-width:22px;text-align:right">0s</span><svg width="16" height="16" viewBox="0 0 10 14"><rect x="7" width="3" height="14" rx="1.5" fill="#ededea"></rect><rect width="3" height="14" rx="1.5" fill="#ededea"></rect></svg></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>GPS<span style="color:#9a968d">·DB</span></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>Telemetry<span style="color:#9a968d">·DB</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #34332f;white-space:nowrap">
+        <span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Play</span><span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 8px;font-size:12.5px">1× ▾</span><span style="font-variant-numeric:tabular-nums;font-size:12.5px">1:04:11</span>
+        <div style="flex:1;position:relative;height:16px;display:flex;align-items:center"><div style="position:absolute;left:0;right:0;height:4px;border-radius:2px;background:#34332f"></div><div style="position:absolute;left:0;width:57%;height:4px;border-radius:2px;background:#e8e6e1"></div><div style="position:absolute;left:57%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e8e6e1"></div></div>
+        <span style="font-variant-numeric:tabular-nums;font-size:12.5px;color:#9a968d">1:52:40</span><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">5 Oct 2025, 21:07:03</span><span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Live</span>
+      </div>
+    </div>
+        <div style="display:flex;align-items:stretch;height:38px;border-bottom:1px solid #34332f;background:#141413;flex-shrink:0;white-space:nowrap">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="{{ t.href }}" style="display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid #34332f;font-size:13.5px;font-weight:500;margin-bottom:-1px;text-decoration:none;color:{{ t.color }};background:{{ t.bg }};box-shadow:{{ t.shadow }}">{{ t.title }}<span style="opacity:{{ t.xOp }};font-size:11px">✕</span></a></sc-for>
+      <div style="display:flex;align-items:center;justify-content:center;width:38px;color:#9a968d">＋</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 10px">
+        <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:2px">Paint</span>
+        <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px"><sc-for list="{{ paintOpts }}" as="o" hint-placeholder-count="2"><span onClick="{{ o.on }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div>
+        <div style="width:1px;height:18px;background:#34332f;margin:0 4px"></div>
+        <span onClick="{{ toggleAnalysis }}" style="cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{ anaBtn.bg }};color:{{ anaBtn.fg }}">Analysis</span>
+        <span onClick="{{ toggleLaps }}" style="cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{ lapsBtn.bg }};color:{{ lapsBtn.fg }}">Laps</span>
+      </div>
+    </div>
+    <div style="flex:1;min-height:0;display:grid;gap:12px;padding:12px 16px;grid-template-columns:{{ cols }}">
+      <div style="border:1px solid #34332f;border-radius:10px;background:#242423;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-bottom:1px solid #34332f;white-space:nowrap;flex-shrink:0">
+          <h3 style="margin:0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Stints</h3>
+          <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-left:8px">Window</span>
+          <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px"><sc-for list="{{ scaleOpts }}" as="o" hint-placeholder-count="2"><span onClick="{{ o.on }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div>
+          <sc-if value="{{ canNav }}"><input type="range" min="0" max="100" value="{{ offset }}" onInput="{{ setOffset }}" style="width:160px;accent-color:#e8e6e1"><span style="font-size:11.5px;color:#9a968d;font-variant-numeric:tabular-nums">{{ windowTxt }}</span></sc-if>
+          
+        </div>
+        <div style="display:grid;align-items:end;column-gap:10px;padding:6px 12px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;border-bottom:1px solid #34332f;white-space:nowrap;grid-template-columns:20px 74px 64px 30px 72px minmax(0,1fr)">
+          <span style="text-align:right">P</span><span>Driver</span><span>Tyre</span><span style="text-align:right">Laps</span><span style="text-align:right">Last</span>
+          <div style="position:relative;height:16px">
+            <sc-for list="{{ axis }}" as="a"><span style="position:absolute;top:0;font-size:10.5px;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;left:{{ a.left }};transform:{{ a.tf }}">{{ a.label }}</span></sc-for>
+          </div>
+        </div>
+        <div style="flex:1;min-height:0;overflow:auto;position:relative">
+          <sc-for list="{{ rows }}" as="d" hint-placeholder-count="20">
+            <div style="display:grid;align-items:center;column-gap:10px;height:31px;padding:0 12px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;grid-template-columns:20px 74px 64px 30px 72px minmax(0,1fr);background:{{ d.bg }};box-shadow:{{ d.ring }}">
+              <span style="text-align:right;font-weight:700">{{ d.pos }}</span>
+              <span onClick="{{ d.select }}" style="cursor:pointer;display:flex;align-items:center;gap:8px"><span style="width:4px;height:18px;border-radius:2px;background:{{ d.hex }}"></span><span style="font-weight:700;letter-spacing:.02em">{{ d.tla }}</span><span style="font-size:11px;color:#9a968d">{{ d.nr }}</span></span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;font-size:10px;font-weight:800;border:1.5px solid {{ d.cc }};color:{{ d.cc }}">{{ d.cl }}</span><span style="font-size:11.5px;color:#9a968d">{{ d.stintTxt }}</span></span>
+              <span style="text-align:right;color:#b3afa6">{{ d.nLaps }}</span>
+              <span style="text-align:right;font-weight:600;color:{{ d.lastC }}">{{ d.lastLap }}</span>
+              <div style="position:relative;height:18px;border-radius:3px;background:#2c2b28">
+                <sc-for list="{{ d.rects }}" as="r"><span onClick="{{ r.toggle }}" title="{{ r.title }}" style="position:absolute;top:2px;bottom:2px;border-radius:2px;cursor:pointer;border-left:1px solid rgba(0,0,0,.35);left:{{ r.left }};width:{{ r.width }};background:{{ r.c }};opacity:{{ r.op }};box-shadow:{{ r.sh }}"></span></sc-for>
+                <sc-if value="{{ nowOn }}"><span style="position:absolute;top:-6px;bottom:-6px;width:1px;background:#e8e6e1;left:{{ nowLeft }}"></span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:30px;padding:6px 12px;border-top:1px solid #34332f;font-size:11.5px;color:#9a968d;flex-shrink:0"><sc-for list="{{ legend }}" as="l"><span style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:10px;height:8px;border-radius:2px;background:{{ l.c }}"></span>{{ l.label }}</span></sc-for><span style="margin-left:auto;text-wrap:pretty">Click a driver for laps · click lap bars to add or remove a stint from the analysis</span></div>
+      </div>
+
+      <sc-if value="{{ anaOn }}">
+        <div style="border:1px solid #34332f;border-radius:10px;background:#242423;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:10px;height:38px;padding:0 12px;border-bottom:1px solid #34332f;white-space:nowrap;flex-shrink:0"><h3 style="margin:0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Stint analysis</h3><span style="font-size:12px;color:#9a968d">Lap time by stint lap · in/out laps excluded</span><span onClick="{{ clearAna }}" style="cursor:pointer;margin-left:auto;font-size:11.5px;color:#9a968d">Clear</span></div>
+          <div style="position:relative;height:300px;margin:12px 12px 4px 52px;flex-shrink:0">
+            <svg viewBox="0 0 400 260" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+              <sc-for list="{{ grid }}" as="g"><line x1="0" x2="400" y1="{{ g.y }}" y2="{{ g.y }}" stroke="#34332f" stroke-width="1" vector-effect="non-scaling-stroke"></line></sc-for>
+              <sc-for list="{{ series }}" as="s"><path d="{{ s.d }}" fill="none" stroke="{{ s.hex }}" stroke-width="2" stroke-dasharray="{{ s.dash }}" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></sc-for>
+            </svg>
+            <sc-for list="{{ grid }}" as="g"><span style="position:absolute;left:-44px;width:38px;text-align:right;font-size:10.5px;color:#9a968d;font-variant-numeric:tabular-nums;transform:translateY(-50%);top:{{ g.top }}">{{ g.label }}</span></sc-for>
+            <sc-for list="{{ xaxis }}" as="x"><span style="position:absolute;bottom:-18px;font-size:10.5px;color:#9a968d;transform:translateX(-50%);left:{{ x.left }}">{{ x.label }}</span></sc-for>
+            <sc-if value="{{ anaEmpty }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:#9a968d">Click lap bars to add stints.</div></sc-if>
+          </div>
+          <div style="height:34px;flex-shrink:0;margin:0 12px 0 52px;font-size:10.5px;color:#9a968d;text-align:center;padding-top:18px">Stint lap</div>
+          <div style="display:grid;align-items:center;column-gap:10px;padding:6px 12px 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;border-top:1px solid #34332f;border-bottom:1px solid #34332f;grid-template-columns:20px 64px 40px 34px 68px 68px 56px 16px"><span></span><span>Stint</span><span>Tyre</span><span style="text-align:right">Laps</span><span style="text-align:right">Best</span><span style="text-align:right">Avg</span><span style="text-align:right">Deg/lap</span><span></span></div>
+          <div style="flex:1;min-height:0;overflow:auto">
+            <sc-for list="{{ series }}" as="s">
+              <div style="display:grid;align-items:center;column-gap:10px;height:30px;padding:0 12px;border-bottom:1px solid #34332f;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;grid-template-columns:20px 64px 40px 34px 68px 68px 56px 16px">
+                <span style="width:16px;height:0;border-top:2px solid {{ s.hex }};border-top-style:{{ s.lineStyle }}"></span>
+                <span style="display:flex;align-items:center;gap:6px"><span style="font-weight:700">{{ s.tla }}</span><span style="font-size:11px;color:#9a968d">S{{ s.n }}</span><sc-if value="{{ s.live }}"><span style="font-size:10px;color:#86efac">Live</span></sc-if></span>
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;font-size:10px;font-weight:800;border:1.5px solid {{ s.cc }};color:{{ s.cc }}">{{ s.cl }}</span>
+                <span style="text-align:right;color:#b3afa6">{{ s.count }}</span>
+                <span style="text-align:right;font-weight:600">{{ s.best }}</span>
+                <span style="text-align:right;color:#b3afa6">{{ s.avg }}</span>
+                <span style="text-align:right;color:{{ s.degC }}">{{ s.deg }}</span>
+                <span onClick="{{ s.remove }}" style="cursor:pointer;color:#9a968d;font-size:11px">✕</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ lapsOn }}">
+        <div style="border:1px solid #34332f;border-radius:10px;background:#242423;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-bottom:1px solid #34332f;white-space:nowrap;flex-shrink:0"><h3 style="margin:0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Laps</h3><span style="display:flex;align-items:center;gap:6px;font-weight:700"><span style="width:4px;height:16px;border-radius:2px;background:{{ sel.hex }}"></span>{{ sel.tla }}</span><span style="font-size:12px;color:#9a968d">{{ sel.summary }}</span><span onClick="{{ toggleLaps }}" style="cursor:pointer;margin-left:auto;color:#9a968d;font-size:12px">✕</span></div>
+          <div style="display:grid;align-items:center;column-gap:10px;padding:6px 12px 4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;border-bottom:1px solid #34332f;grid-template-columns:10px 62px 70px minmax(0,1fr) 72px"><span></span><span>Lap</span><span>Stint</span><span>Time of day</span><span style="text-align:right">Lap time</span></div>
+          <div style="flex:1;min-height:0;overflow:auto">
+            <sc-for list="{{ sel.lapRows }}" as="l">
+              <div title="{{ l.ledTitle }}" style="display:grid;align-items:center;column-gap:10px;height:26px;padding:0 12px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;grid-template-columns:10px 62px 70px minmax(0,1fr) 72px;background:{{ l.bg }}">
+                <span style="width:8px;height:8px;border-radius:50%;background:{{ l.led }}"></span>
+                <span style="font-weight:600">{{ l.lap }}<span style="margin-left:5px;font-size:10.5px;font-weight:500;color:oklch(0.78 0.09 235)">{{ l.role }}</span></span>
+                <span style="color:#b3afa6">S{{ l.stint }}<span style="margin-left:5px;font-size:10.5px;color:{{ l.liveC }}">{{ l.liveTxt }}</span></span>
+                <span style="color:#9a968d">{{ l.tod }}</span>
+                <span style="text-align:right;font-weight:600;color:{{ l.c }}">{{ l.time }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+  <aside style="width:48px;flex-shrink:0;border-left:1px solid #34332f;background:#141413;display:flex;flex-direction:column;align-items:center;padding-top:8px"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.04em;color:#9a968d;padding:6.4px 0">Properties</span></aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  state = { M: null, paint: "global", ana: true, laps: false, sel: "NOR", scale: "auto", offset: 100, picked: null };
+  componentDidMount() { const go = () => (window.F1Mock ? this.setState({ M: window.F1Mock }) : setTimeout(go, 30)); go(); }
+  renderVals() {
+    const S = this.state, M = S.M;
+    const TABS = [["Dashboard", "Dashboard%201d%20Sector%20Board%20Groups.dc.html"], ["Track Map", "Track%20Map.dc.html"], ["Standings", "Standings.dc.html"], ["Stint graph", "Stint%20Graph.dc.html"], ["Session", "Session.dc.html"]];
+    const ACTIVE = "Stint graph";
+    const tabs = TABS.map(([title, href]) => { const a = title === ACTIVE; return { title, href, color: a ? "#ededea" : "#9a968d", bg: a ? "#1b1b1a" : "transparent", shadow: a ? "inset 0 2px 0 #e8e6e1" : "none", xOp: a ? 0.6 : 0.3 }; });
+    const subnav = ["Stint graph", "Review", "Replay"].map((label) => ({ label, badge: false, color: label === ACTIVE ? "#ededea" : "#9a968d", bg: label === ACTIVE ? "#242423" : "transparent" }));
+    const on = { bg: "#e8e6e1", fg: "#1b1b1a" }, off = { bg: "transparent", fg: "#9a968d" }, offBtn = { bg: "#2c2b28", fg: "#ededea" };
+    const PIT = "oklch(0.78 0.09 235)", PUR = "#c4b5fd", GRN = "#86efac", YEL = "#fcd34d";
+    const common = { tabs, subnav,
+      paintOpts: [["global", "Global"], ["stint", "Stint"]].map(([k, label]) => ({ label, ...(S.paint === k ? on : off), on: () => this.setState({ paint: k }) })),
+      scaleOpts: [["auto", "Full race"], ["30", "30 min"], ["10", "10 min"]].map(([k, label]) => ({ label, ...(S.scale === k ? on : off), on: () => this.setState({ scale: k, offset: 100 }) })),
+      anaOn: S.ana, lapsOn: S.laps, anaBtn: S.ana ? on : offBtn, lapsBtn: S.laps ? on : offBtn,
+      toggleAnalysis: () => this.setState({ ana: !S.ana }), toggleLaps: () => this.setState({ laps: !S.laps }),
+      cols: "minmax(0,1fr)" + (S.ana ? " 520px" : "") + (S.laps ? " 380px" : ""),
+      legend: (S.paint === "global" ? [[PUR, "Session best so far"], [GRN, "Personal best so far"], [YEL, "Slower"]] : [[PUR, "Fastest in stint"], [GRN, "Faster than previous lap"], [YEL, "Slower"]]).concat([[PIT, "In / out lap"]]).map(([c, label]) => ({ c, label })),
+      clearAna: () => this.setState({ picked: [] }), offset: S.offset, setOffset: (e) => this.setState({ offset: +e.target.value }) };
+    if (!M) return { ...common, rows: [], axis: [], series: [], grid: [], xaxis: [], sel: { lapRows: [] } };
+    const CC = { soft: ["S", "#e5584f"], medium: ["M", "#fcd34d"], hard: ["H", "#d8d5cf"], intermediate: ["I", "#86efac"], wet: ["W", PIT] };
+    const fmt = (ms) => { const s = ms / 1000; return Math.floor(s / 60) + ":" + (s % 60).toFixed(3).padStart(6, "0"); };
+    const hm = (ms) => { const d = new Date(ms); return String(d.getUTCHours() + 8).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+    // paints
+    const paintG = {};
+    const ev = []; M.drivers.forEach((d) => d.laps.forEach((l) => { if (!l.role) ev.push({ d: d.tla, l }); }));
+    ev.sort((a, b) => a.l.endMs - b.l.endMs); let gb = Infinity; const pb = {};
+    ev.forEach(({ d, l }) => { const p = l.ms < gb ? "p" : l.ms < (pb[d] || Infinity) ? "g" : "y"; paintG[d + "-" + l.lap] = p; gb = Math.min(gb, l.ms); pb[d] = Math.min(pb[d] || Infinity, l.ms); });
+    const paintS = {};
+    M.drivers.forEach((d) => d.stints.forEach((st) => { const clean = st.laps.filter((l) => !l.role); const f = Math.min(...clean.map((l) => l.ms));
+      clean.forEach((l, i) => { paintS[d.tla + "-" + l.lap] = l.ms === f ? "p" : i > 0 && l.ms < clean[i - 1].ms ? "g" : "y"; }); }));
+    const PC = { p: PUR, g: GRN, y: YEL };
+    const colorOf = (d, l) => (l.role ? PIT : PC[(S.paint === "global" ? paintG : paintS)[d.tla + "-" + l.lap]] || YEL);
+    // window
+    const t0 = M.raceStart, t1 = M.raceNow, full = t1 - t0;
+    const win = S.scale === "auto" ? full : Math.min(full, +S.scale * 60000);
+    const ws = t0 + (full - win) * (S.offset / 100), we = ws + win;
+    const pct = (t) => (((t - ws) / win) * 100);
+    const defaultPicked = ["NOR", "VER", "PIA", "RUS"].map((t) => { const d = M.drivers.find((x) => x.tla === t); return t + "-" + (d.stints.length - 1); });
+    const picked = S.picked || defaultPicked;
+    const toggle = (key) => this.setState({ picked: picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key] });
+    const rows = M.drivers.map((d, i) => {
+      const cur = d.stints[d.stints.length - 1];
+      const rects = d.laps.map((l) => { const s = Math.max(l.endMs - l.ms, ws), e = Math.min(l.endMs, we); if (e <= s) return null;
+        const key = d.tla + "-" + (l.stint - 1), isP = picked.includes(key);
+        return { left: pct(s).toFixed(3) + "%", width: Math.max(0.25, pct(e) - pct(s)).toFixed(3) + "%", c: colorOf(d, l), op: 1, sh: isP ? "0 0 0 1px #ededea" : "none",
+          title: "S" + l.stint + " L" + l.stintLap + "/" + d.stints[l.stint - 1].laps.length + " · Lap " + l.lap + " · " + l.time + (l.role ? " (" + l.role + "-lap)" : ""), toggle: () => toggle(key) }; }).filter(Boolean);
+      const last = d.laps[d.laps.length - 1];
+      return { pos: d.pos, tla: d.tla, nr: d.nr, hex: "#" + d.color, cl: CC[cur.compound][0], cc: CC[cur.compound][1], stintTxt: "S" + d.stints.length + " · " + cur.laps.length + "L",
+        nLaps: d.laps.length, lastLap: last.time, lastC: last.role ? PIT : PC[paintG[d.tla + "-" + last.lap]] === PUR ? PUR : "#ededea", rects,
+        bg: d.tla === S.sel && S.laps ? "#3a3935" : i % 2 ? "transparent" : "rgba(255,255,255,.015)", ring: d.tla === S.sel && S.laps ? "inset 0 0 0 1px #9a968d" : "none",
+        select: () => this.setState({ sel: d.tla, laps: true }) };
+    });
+    const axis = [0, 1 / 3, 2 / 3, 1].map((t, i) => ({ left: (t * 100) + "%", label: hm(ws + t * win), tf: i === 0 ? "none" : i === 3 ? "translateX(-100%)" : "translateX(-50%)" }));
+    // analysis
+    const byTla = Object.fromEntries(M.drivers.map((d) => [d.tla, d]));
+    const teamSeen = {};
+    const ser = picked.map((key) => { const [tla, idx] = key.split("-"); const d = byTla[tla]; const st = d && d.stints[+idx]; if (!st) return null;
+      const clean = st.laps.filter((l) => !l.role && l.lap > 1); if (!clean.length) return null;
+      const dash = teamSeen[d.team] ? "5 4" : ""; teamSeen[d.team] = true;
+      return { key, d, st, clean, dash }; }).filter(Boolean);
+    const all = ser.flatMap((s) => s.clean.map((l) => l.ms / 1000));
+    const lo = all.length ? Math.floor(Math.min(...all) * 2) / 2 : 94, hi = all.length ? Math.ceil(Math.max(...all) * 2) / 2 : 98;
+    const maxL = Math.max(10, ...ser.map((s) => s.st.laps.length));
+    const X = (n) => ((n - 1) / (maxL - 1)) * 400, Y = (v) => 260 - ((v - lo) / (hi - lo || 1)) * 260;
+    const series = ser.map((s) => { const xs = s.clean.map((l) => l.stintLap), ys = s.clean.map((l) => l.ms / 1000);
+      const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+      const slope = n > 2 ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) * (x - mx), 0) : 0;
+      return { tla: s.d.tla, n: s.st.idx + 1, live: s.st.live, hex: "#" + s.d.color, dash: s.dash, lineStyle: s.dash ? "dashed" : "solid", cl: CC[s.st.compound][0], cc: CC[s.st.compound][1],
+        d: s.clean.map((l, i) => (i ? "L" : "M") + X(l.stintLap).toFixed(1) + " " + Y(l.ms / 1000).toFixed(1)).join(" "),
+        count: s.st.laps.length, best: fmt(Math.min(...s.clean.map((l) => l.ms))), avg: fmt(my * 1000), deg: (slope >= 0 ? "+" : "") + slope.toFixed(3) + "s", degC: slope > 0.06 ? "#e5584f" : slope < 0 ? "#86efac" : "#b3afa6",
+        remove: () => toggle(s.key) }; });
+    const steps = []; for (let v = lo; v <= hi + 1e-6; v += (hi - lo) > 4 ? 1 : 0.5) steps.push(v);
+    const grid = steps.map((v) => ({ y: Y(v).toFixed(1), top: (Y(v) / 260 * 100).toFixed(2) + "%", label: fmt(v * 1000).slice(0, -2) }));
+    const xaxis = [1, Math.round(maxL / 4), Math.round(maxL / 2), Math.round(3 * maxL / 4), maxL].map((n) => ({ left: (X(n) / 4) + "%", label: n }));
+    // laps panel
+    const sd = byTla[S.sel] || M.drivers[0];
+    const TINT = ["rgba(255,255,255,.02)", "oklch(0.5 0.05 235 / .16)", "oklch(0.5 0.05 140 / .16)", "oklch(0.5 0.05 60 / .16)"];
+    const lapRows = sd.laps.map((l) => { const pp = (S.paint === "global" ? paintG : paintS)[sd.tla + "-" + l.lap]; const isLive = sd.stints[l.stint - 1].live;
+      return { lap: l.lap, role: l.role === "in" ? "In" : l.role === "out" ? "Out" : "", stint: l.stint, liveTxt: isLive ? "Live" : "", liveC: GRN, tod: l.tod, time: l.time,
+        led: l.role ? PIT : PC[pp] || "#5a5852", c: pp === "p" ? PUR : pp === "g" ? GRN : "#ededea", bg: TINT[(l.stint - 1) % TINT.length],
+        ledTitle: l.role === "in" ? "In-lap (pitted)" : l.role === "out" ? "Out-lap (after pit)" : pp === "p" ? (S.paint === "global" ? "Overall best so far" : "Fastest in stint") : pp === "g" ? (S.paint === "global" ? "Personal best so far" : "Faster than previous lap") : "Normal lap" }; });
+    return { ...common, rows, axis, series, grid, xaxis, anaEmpty: series.length === 0, nowOn: we >= t1 - 1, nowLeft: "100%",
+      canNav: S.scale !== "auto", windowTxt: hm(ws) + " – " + hm(we),
+      sel: { tla: sd.tla, hex: "#" + sd.color, summary: sd.stints.length + " stints · " + sd.laps.length + " laps", lapRows } };
+  }
+}
+</script>
+</body>
+</html>

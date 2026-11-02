@@ -15,6 +15,21 @@ export type State = {
 	TimingData?: TimingData;
 	TeamRadio?: TeamRadio;
 	ChampionshipPrediction?: ChampionshipPrediction;
+	PitLaneTimeCollection?: PitLaneTimeCollection;
+	ArchiveStatus?: ArchiveStatus;
+	ContentStreams?: NamedStreams;
+	AudioStreams?: NamedStreams;
+	TyreStintSeries?: TyreStintSeries;
+	CurrentTyres?: CurrentTyres;
+	TimingDataF1?: TimingData;
+	DriverTracker?: TopThree;
+	LapSeries?: LapSeries;
+	WeatherDataSeries?: WeatherDataSeries;
+	TlaRcm?: TlaRcm;
+	DriverRaceInfo?: DriverRaceInfo;
+	OvertakeSeries?: OvertakeSeries;
+	PitStop?: PitStop;
+	PitStopSeries?: PitStopSeries;
 };
 
 export type Heartbeat = {
@@ -58,6 +73,9 @@ export type Stint = {
 	TotalLaps?: number;
 	Compound?: "SOFT" | "MEDIUM" | "HARD" | "INTERMEDIATE" | "WET";
 	New?: string; // TRUE | FALSE
+	TyresNotChanged?: string;
+	StartLaps?: number;
+	LapFlags?: number;
 };
 
 export type WeatherData = {
@@ -304,6 +322,62 @@ export type ChampionshipTeam = {
 	PredictedPosition: number;
 	CurrentPoints: number;
 	PredictedPoints: number;
+};
+
+export type NamedStreams = {
+	Streams?: { Type?: string; Name?: string; Language?: string; Uri?: string; Path?: string }[];
+};
+
+export type TyreStintSeries = {
+	Stints?: Record<string, Stint[] | Record<string, Stint>>;
+};
+
+export type CurrentTyres = {
+	Tyres?: Record<string, { Compound?: string; New?: string }>;
+};
+
+export type LapSeries = Record<string, { RacingNumber?: string; LapPosition?: string[] | Record<string, string> }>;
+
+export type WeatherSample = { Timestamp: string; Weather: WeatherData };
+
+export type WeatherDataSeries = {
+	Series?: WeatherSample[] | Record<string, WeatherSample>;
+};
+
+export type TlaRcm = { Timestamp?: string; Message?: string };
+
+export type DriverRaceInfo = Record<string, {
+	RacingNumber?: string;
+	Position?: string;
+	Gap?: string;
+	Interval?: string;
+	PitStops?: number;
+	Catching?: number;
+	OvertakeState?: number;
+	IsOut?: boolean;
+}>;
+
+export type OvertakePoint = { Timestamp?: string; count?: number };
+
+export type OvertakeSeries = {
+	Overtakes?: Record<string, OvertakePoint[] | Record<string, OvertakePoint>>;
+};
+
+export type PitStop = {
+	RacingNumber?: string;
+	PitStopTime?: string;
+	PitLaneTime?: string;
+	Lap?: string;
+};
+
+export type PitStopEntry = { Timestamp?: string; PitStop?: PitStop };
+
+export type PitStopSeries = {
+	PitTimes?: Record<string, PitStopEntry[] | Record<string, PitStopEntry>>;
+};
+
+export type PitLaneTimeCollection = {
+	PitTimes?: Record<string, { RacingNumber?: string; Duration?: string; Lap?: string }>;
 };
 
 export type Position = {

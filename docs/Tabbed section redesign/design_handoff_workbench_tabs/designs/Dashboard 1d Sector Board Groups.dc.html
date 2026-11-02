@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="mock-race.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#1b1b1a;font-family:"Inter",system-ui,sans-serif} p{margin:0}
+a{color:#ededea} a:hover{color:#ffffff}
+</style>
+</helmet>
+<div data-screen-label="1d Sector board + groups" style="width:1920px;height:1080px;display:flex;overflow:hidden;background:#1b1b1a;color:#ededea;font-family:'Inter',system-ui,sans-serif;font-size:14px">
+  <aside style="width:56px;background:#141413;padding:16px 8px;display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:center;padding:4px 0 20px"><span style="display:flex;padding:4.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span></div>
+    <nav style="display:flex;flex-direction:column;gap:2.4px">
+      <div title="Timing" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;background:#242423;color:#ededea"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 12h16M12 4v16M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Analysis" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 19V10M10 19V5M16 19v-7M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      <div title="Data" style="display:flex;width:40px;justify-content:center;padding:8.8px;border-radius:10px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+    </nav>
+    <div style="margin-top:auto"><div title="Settings" style="display:flex;width:40px;justify-content:center;padding:8.8px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.2M12 18.8V21M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3 12h2.2M18.8 12H21M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div>
+  </aside>
+  <div style="width:220px;flex-shrink:0;border-right:1px solid #34332f;background:#141413;padding:16px 9.6px">
+    <h2 style="margin:0 8px 16px;font-size:17.6px">Timing</h2>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;margin:16px 9.6px 5.6px">Views</div>
+    <sc-for list="{{ subnav }}" as="it" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;font-weight:500;color:{{ it.color }};background:{{ it.bg }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 4h12v16H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg><span>{{ it.label }}</span><sc-if value="{{ it.badge }}"><span style="margin-left:auto;background:#e8e6e1;color:#1b1b1a;border-radius:999px;font-size:10.4px;padding:.8px 6.4px;font-weight:700">1</span></sc-if></div></sc-for>
+  </div>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="background:#141413;border-bottom:1px solid #34332f;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:20px;padding:8px 14px;white-space:nowrap">
+        <div style="display:flex;align-items:center;gap:10px"><img src="web/public/country-flags/sgp.svg" alt="SGP" style="width:24px;height:16px;border-radius:2px;object-fit:cover"><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Grand Prix</span><span style="font-size:13.5px;font-weight:600">Singapore Grand Prix ▾</span></div><div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Session</span><span style="font-size:13.5px;font-weight:600">Race ▾</span></div></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Now</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">21:07:03</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Remaining</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">00:58:12</strong></div>
+        <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Lap</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">38 <span style="color:#9a968d;font-weight:500">/ 62</span></strong></div>
+        <span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(134,239,172,.12);color:#86efac;font-size:12.5px;font-weight:600"><span style="width:7px;height:7px;border-radius:50%;background:#86efac"></span>Track clear</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12.5px;font-variant-numeric:tabular-nums"><span><span style="color:#9a968d">TRC </span>33°</span><span><span style="color:#9a968d">AIR </span>29°</span><span><span style="color:#9a968d">HUM </span>76%</span><span><span style="color:#9a968d">RAIN </span>No</span><span><span style="color:#9a968d">WIND </span>1.4 m/s NE</span></div>
+        <div style="width:1px;align-self:stretch;background:#34332f"></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:9px;height:9px;border-radius:50%;background:#86efac"></span>
+          <span style="display:flex;align-items:center;gap:4px;border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 4px 2px 8px;font-size:12.5px"><span style="color:#9a968d">Delay</span><span style="min-width:22px;text-align:right">0s</span><svg width="16" height="16" viewBox="0 0 10 14"><rect x="7" width="3" height="14" rx="1.5" fill="#ededea"></rect><rect width="3" height="14" rx="1.5" fill="#ededea"></rect></svg></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>GPS<span style="color:#9a968d">·DB</span></span>
+          <span style="display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:#2c2b28;color:#d8d5cf;font-size:11.5px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#86efac"></span>Telemetry<span style="color:#9a968d">·DB</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #34332f;white-space:nowrap">
+        <span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Play</span><span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:2px 8px;font-size:12.5px">1× ▾</span><span style="font-variant-numeric:tabular-nums;font-size:12.5px">1:04:11</span>
+        <div style="flex:1;position:relative;height:16px;display:flex;align-items:center"><div style="position:absolute;left:0;right:0;height:4px;border-radius:2px;background:#34332f"></div><div style="position:absolute;left:0;width:57%;height:4px;border-radius:2px;background:#e8e6e1"></div><div style="position:absolute;left:57%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e8e6e1"></div></div>
+        <span style="font-variant-numeric:tabular-nums;font-size:12.5px;color:#9a968d">1:52:40</span><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">5 Oct 2025, 21:07:03</span><span style="background:#2c2b28;padding:4px 12px;border-radius:6px;font-size:12.5px;font-weight:600">Live</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:stretch;height:38px;border-bottom:1px solid #34332f;background:#141413;flex-shrink:0;white-space:nowrap">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="{{ t.href }}" style="display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid #34332f;font-size:13.5px;font-weight:500;margin-bottom:-1px;text-decoration:none;color:{{ t.color }};background:{{ t.bg }};box-shadow:{{ t.shadow }}">{{ t.title }}<span style="opacity:{{ t.xOp }};font-size:11px">✕</span></a></sc-for>
+      <div style="display:flex;align-items:center;justify-content:center;width:38px;color:#9a968d">＋</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 10px">
+        <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:2px">Gap to</span>
+        <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px"><span onClick="{{ setAhead }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ ahead.bg }};color:{{ ahead.fg }}">Ahead</span><span onClick="{{ setLeader }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ leader.bg }};color:{{ leader.fg }}">Leader</span></div>
+        <div style="width:1px;height:18px;background:#34332f;margin:0 4px"></div>
+        <span onClick="{{ toggleMet }}" style="cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{ met.bg }};color:{{ met.fg }}">Car metrics</span>
+        <span onClick="{{ toggleMap }}" style="cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;background:{{ map.bg }};color:{{ map.fg }}">Map</span>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 16px">
+      <div style="border:1px solid #34332f;border-radius:10px;background:#242423;overflow:auto;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #34332f;white-space:nowrap">
+          <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:4px">Groups</span>
+          <span onClick="{{ clearIso }}" style="cursor:pointer;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:{{ allChip.bg }};color:{{ allChip.fg }}">All drivers</span>
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+            <span onClick="{{ g.iso }}" title="Isolate this group" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 6px 2px 3px;border-radius:999px;font-size:12px;font-weight:600;background:{{ g.bg }};color:{{ g.fg }}">
+              <span style="width:17px;height:17px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#1b1b1a;background:{{ g.color }}">{{ g.id }}</span>{{ g.name }}<span style="opacity:.6;font-variant-numeric:tabular-nums">{{ g.count }}</span><span onClick="{{ g.remove }}" title="Delete group" style="opacity:.5;font-size:10px;padding:0 2px">✕</span>
+            </span>
+          </sc-for>
+          <sc-if value="{{ canAdd }}"><span onClick="{{ addGroup }}" style="cursor:pointer;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#9a968d;box-shadow:inset 0 0 0 1px #4a4843">+ New group with {{ focusTla }}</span></sc-if>
+          <sc-if value="{{ isoOn }}"><span style="font-size:11.5px;color:#9a968d;margin-left:4px">{{ isoNote }}</span></sc-if>
+          <span style="margin-left:auto;font-size:11.5px;color:#9a968d">Click a row to focus · squares add or remove the driver from a group · click a group to isolate it</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #34332f;white-space:nowrap">
+          <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:4px">Pit projection</span>
+          <span style="font-size:12px;font-weight:600;color:#d8d5cf">Columns</span>
+          <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px"><sc-for list="{{ colOpts }}" as="o" hint-placeholder-count="3"><span onClick="{{ o.on }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div>
+          <span onClick="{{ toggleMarks }}" style="cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;margin-left:8px;color:{{ marksSw.fg }}"><span style="width:26px;height:15px;border-radius:999px;position:relative;background:{{ marksSw.track }}"><span style="position:absolute;top:2px;width:11px;height:11px;border-radius:50%;background:#1b1b1a;left:{{ marksSw.knob }}"></span></span>Rejoin lines for {{ focusTla }}</span>
+          <div style="width:1px;height:18px;background:#34332f;margin:0 6px"></div>
+          <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Scenarios · time lost</span>
+          <sc-for list="{{ pitModes }}" as="p" hint-placeholder-count="3">
+            <span style="display:flex;align-items:center;gap:6px;padding:2px 3px 2px 8px;border-radius:7px;background:#2c2b28;font-size:12px;font-weight:600;opacity:{{ p.op }}">
+              <span onClick="{{ p.toggle }}" title="Include this scenario" style="cursor:pointer;display:flex;align-items:center;gap:6px"><span style="width:13px;height:13px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#1b1b1a;background:{{ p.boxBg }};box-shadow:{{ p.boxBd }}">{{ p.tick }}</span><span style="width:10px;height:2px;border-radius:1px;background:{{ p.color }}"></span>{{ p.label }}</span>
+              <span style="display:flex;align-items:center;background:#1b1b1a;border-radius:5px"><span onClick="{{ p.dec }}" style="cursor:pointer;padding:1px 6px;color:#9a968d">−</span><input type="number" step="0.5" min="0" value="{{ p.loss }}" onChange="{{ p.set }}" style="width:42px;border:none;background:transparent;color:#ededea;font:600 12px 'Inter',sans-serif;text-align:right;font-variant-numeric:tabular-nums;padding:2px 0;outline:none"><span style="color:#9a968d;font-size:11px;padding-left:1px">s</span><span onClick="{{ p.inc }}" style="cursor:pointer;padding:1px 6px;color:#9a968d">+</span></span>
+            </span>
+          </sc-for>
+          <span style="margin-left:auto;font-size:11.5px;color:#9a968d">Assumes current gaps hold</span>
+        </div>
+        <div style="display:grid;align-items:end;column-gap:10px;padding:6px 12px 5px;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;border-bottom:1px solid #34332f;white-space:nowrap;grid-template-columns:{{ cols }}">
+          <span>Grp</span><span style="text-align:right">P</span><span>Driver</span><span>DRS</span><span>Tyre</span><span style="text-align:right">+/−</span><span style="text-align:right">{{ mainLabel }}</span><span style="text-align:right">{{ subLabel }}</span><span style="text-align:right">Last</span><span style="text-align:right">Best</span>
+          <sc-for list="{{ pitCols }}" as="p"><span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.1"><span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:2px;border-radius:1px;background:{{ p.color }}"></span>Pit {{ p.short }}</span><span style="text-transform:none;letter-spacing:0">{{ p.lossTxt }}</span></span></sc-for>
+          <span style="display:flex;justify-content:space-between">Sector 1<span style="text-transform:none;letter-spacing:0">{{ sb0 }}</span></span><span style="display:flex;justify-content:space-between">Sector 2<span style="text-transform:none;letter-spacing:0">{{ sb1 }}</span></span><span style="display:flex;justify-content:space-between">Sector 3<span style="text-transform:none;letter-spacing:0">{{ sb2 }}</span></span>
+          <sc-if value="{{ metOn }}"><span>Car</span></sc-if>
+        </div>
+        <sc-for list="{{ rows }}" as="d" hint-placeholder-count="20">
+          <div onClick="{{ d.focus }}" style="cursor:pointer;display:grid;align-items:center;column-gap:10px;height:29px;padding:0 12px;font-size:13px;font-variant-numeric:tabular-nums;grid-template-columns:{{ cols }};background:{{ d.bg }};box-shadow:{{ d.ring }}">
+            <div style="display:flex;gap:2px"><sc-for list="{{ d.gm }}" as="m"><span onClick="{{ m.toggle }}" title="{{ m.title }}" style="width:12px;height:12px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:7.5px;font-weight:800;background:{{ m.bg }};color:{{ m.fg }};box-shadow:{{ m.bd }}">{{ m.id }}</span></sc-for></div>
+            <span style="text-align:right;font-weight:700">{{ d.pos }}</span>
+            <span style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:18px;border-radius:2px;background:{{ d.hex }}"></span><span style="font-weight:700;letter-spacing:.02em">{{ d.tla }}</span><span style="font-size:11px;color:#9a968d">{{ d.nr }}</span></span>
+            <span style="display:inline-flex;align-items:center;justify-content:center;height:18px;border-radius:4px;border:1.5px solid {{ d.drsC }};color:{{ d.drsC }};font-size:10px;font-weight:800">{{ d.drsLabel }}</span>
+            <span style="display:flex;align-items:center;gap:6px;white-space:nowrap"><img src="{{ d.tireSrc }}" alt="{{ d.compound }}" width="18" height="18"><span>{{ d.tireTxt }}</span><span style="font-size:11px;color:#9a968d">{{ d.stopsTxt }}</span></span>
+            <span style="text-align:right;color:{{ d.posC }}">{{ d.posChangeText }}</span>
+            <span style="text-align:right;font-weight:600;color:{{ d.mainC }}">{{ d.main }}</span>
+            <span style="text-align:right;color:#b3afa6">{{ d.sub }}</span>
+            <span style="text-align:right;font-weight:600;color:{{ d.lastC }}">{{ d.lastLap }}</span>
+            <span style="text-align:right;color:{{ d.bestLapC }}">{{ d.bestLap }}</span>
+            <sc-for list="{{ d.pit }}" as="p"><span title="{{ p.title }}" style="display:flex;justify-content:flex-end;align-items:baseline;gap:5px;white-space:nowrap"><span style="font-weight:700;color:{{ p.c }}">{{ p.pos }}</span><sc-if value="{{ p.showGap }}"><span style="font-size:11px;color:#b3afa6">{{ p.gap }}</span></sc-if></span></sc-for>
+            <sc-for list="{{ d.sec }}" as="s" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 44px;align-items:center;gap:8px;min-width:0">
+                <div style="display:flex;gap:2px"><sc-for list="{{ s.segs }}" as="g"><span style="flex:1;height:8px;border-radius:2px;background:{{ g.c }}"></span></sc-for></div>
+                <span style="text-align:right;font-weight:600;color:{{ s.c }}">{{ s.value }}</span>
+                <span style="text-align:right;font-size:11px;color:#b3afa6">{{ s.delta }}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ metOn }}">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;font-weight:700">{{ d.gear }}</span><span style="width:28px;text-align:right">{{ d.speed }}</span><div style="flex:1;height:8px;border-radius:2px;background:#34332f;display:flex;overflow:hidden"><div style="height:8px;background:#86efac;width:{{ d.thrW }}"></div></div><span style="width:8px;height:8px;border-radius:2px;background:{{ d.brkC }}"></span></div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="flex:1;min-height:0;display:grid;gap:0;grid-template-columns:{{ drawerCols }}">
+        <div style="border:1px solid #34332f;border-radius:10px;background:#242423;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+          <div style="display:flex;align-items:stretch;border-bottom:1px solid #34332f;flex-shrink:0;white-space:nowrap">
+            <span onClick="{{ showFocus }}" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 14px;height:34px;font-size:12.5px;font-weight:600;margin-bottom:-1px;color:{{ tFocus.fg }};box-shadow:{{ tFocus.sh }}">Focus<span style="display:flex;align-items:center;gap:5px;color:#ededea"><span style="width:3px;height:12px;border-radius:2px;background:{{ sel.hex }}"></span>{{ sel.tla }}</span></span>
+            <span onClick="{{ showCompare }}" style="cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 14px;height:34px;font-size:12.5px;font-weight:600;margin-bottom:-1px;color:{{ tCmp.fg }};box-shadow:{{ tCmp.sh }}">Compare<span style="opacity:.6">{{ cmpCount }}</span></span>
+            <span style="margin-left:auto;display:flex;align-items:center;padding:0 12px;font-size:11.5px;color:#9a968d">{{ panelHint }}</span>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto">
+            <sc-if value="{{ isFocus }}">
+              <div style="display:grid;min-height:100%;grid-template-columns:{{ focusCols }}">
+                <div style="border-right:1px solid #34332f;display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #34332f;white-space:nowrap">
+                    <span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;width:26px;text-align:right">{{ sel.pos }}</span>
+                    <span style="width:4px;height:30px;border-radius:2px;background:{{ sel.hex }}"></span>
+                    <div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:baseline;gap:8px"><span style="font-size:16px;font-weight:700;letter-spacing:.02em">{{ sel.tla }}</span><span style="font-size:12px;color:#9a968d">{{ sel.nr }}</span><span style="font-size:13px">{{ sel.first }} {{ sel.last }}</span></span><span style="font-size:12px;color:#9a968d">{{ sel.team }}</span></div>
+                    <div style="margin-left:auto;display:flex;align-items:center;gap:4px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:2px">In</span><sc-for list="{{ sel.gm }}" as="m"><span onClick="{{ m.toggle }}" title="{{ m.title }}" style="cursor:pointer;width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:{{ m.bg }};color:{{ m.fg }};box-shadow:{{ m.bd }}">{{ m.id }}</span></sc-for></div>
+                  </div>
+                  <div style="padding:10px 14px;display:flex;flex-direction:column;gap:9px">
+                    <sc-for list="{{ sel.sec }}" as="s" hint-placeholder-count="3">
+                      <div style="display:grid;grid-template-columns:22px minmax(0,1fr) 54px 50px;align-items:center;gap:10px;font-variant-numeric:tabular-nums">
+                        <span style="font-size:11px;color:#9a968d;font-weight:600">S{{ s.n }}</span>
+                        <div style="display:flex;gap:3px"><sc-for list="{{ s.segs }}" as="g"><span style="flex:1;height:10px;border-radius:2px;background:{{ g.c }}"></span></sc-for></div>
+                        <span style="text-align:right;font-weight:600;color:{{ s.c }}">{{ s.value }}</span>
+                        <span style="text-align:right;font-size:12px;color:#b3afa6">{{ s.delta }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-variant-numeric:tabular-nums;border-bottom:1px solid #34332f">
+                    <div style="padding:8px 14px;border-right:1px solid #34332f;border-bottom:1px solid #34332f"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Interval</div><div style="font-size:15px;font-weight:600;margin-top:2px">{{ sel.intervalTxt }}</div></div>
+                    <div style="padding:8px 14px;border-bottom:1px solid #34332f"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Leader</div><div style="font-size:15px;font-weight:600;margin-top:2px">{{ sel.gap }}</div></div>
+                    <div style="padding:8px 14px;border-right:1px solid #34332f"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Last</div><div style="font-size:15px;font-weight:600;margin-top:2px;color:{{ sel.lastC }}">{{ sel.lastLap }}</div></div>
+                    <div style="padding:8px 14px"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Best</div><div style="font-size:15px;font-weight:600;margin-top:2px;color:{{ sel.bestLapC }}">{{ sel.bestLap }}</div></div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:1">
+                    <div style="padding:8px 14px;border-right:1px solid #34332f"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-bottom:6px">Stints</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><sc-for list="{{ sel.stints }}" as="st"><span style="display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap"><img src="{{ st.src }}" alt="tyre" width="18" height="18">{{ st.laps }}</span></sc-for></div></div>
+                    <div style="padding:8px 14px"><div style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-bottom:6px">Car</div><div style="display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="font-family:ui-monospace,Menlo,monospace;font-size:17px">{{ sel.gear }}</span><span style="font-size:12.5px">{{ sel.speed }} <span style="color:#9a968d;font-size:11px">km/h</span></span></div><div style="display:flex;flex-direction:column;gap:3px;margin-top:6px"><div style="height:4px;border-radius:2px;background:#34332f"><div style="height:4px;border-radius:2px;background:#86efac;width:{{ sel.thrW }}"></div></div><div style="height:4px;border-radius:2px;background:#34332f"><div style="height:4px;border-radius:2px;background:#e5584f;width:{{ sel.brkW }}"></div></div></div></div>
+                  </div>
+                </div>
+                <sc-if value="{{ pitOn }}">
+                  <div style="border-left:1px solid #34332f;display:flex;flex-direction:column">
+                    <div style="padding:8px 14px 4px;font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">If {{ sel.tla }} pits now</div>
+                    <sc-if value="{{ selPitEmpty }}"><div style="padding:8px 14px;font-size:12px;color:#9a968d">Tick a scenario in the pit projection bar.</div></sc-if>
+                    <sc-for list="{{ sel.pitDetail }}" as="p">
+                      <div style="padding:6px 14px 8px;border-bottom:1px solid #34332f">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9a968d"><span style="width:10px;height:2px;border-radius:1px;background:{{ p.color }}"></span>{{ p.label }} · {{ p.lossTxt }}</div>
+                        <div style="display:flex;align-items:baseline;gap:8px;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="font-size:18px;font-weight:700;color:{{ p.c }}">{{ p.pos }}</span><span style="font-size:12px;color:{{ p.c }}">{{ p.delta }}</span></div>
+                        <div style="font-size:11.5px;color:#b3afa6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.between }}</div>
+                      </div>
+                    </sc-for>
+                    <div style="padding:6px 14px;font-size:10.5px;color:#9a968d;line-height:1.35">Assumes current gaps hold. A line in the table marks where {{ sel.tla }} rejoins.</div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isCompare }}">
+              <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;border-bottom:1px solid #34332f;white-space:nowrap;position:sticky;top:0;background:#242423;z-index:2">
+                <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:2px">Show</span>
+                <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px">
+                  <sc-for list="{{ cmpTabs }}" as="t" hint-placeholder-count="3"><span onClick="{{ t.on }}" style="cursor:pointer;display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }}"><sc-if value="{{ t.hasDot }}"><span style="width:14px;height:14px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:#1b1b1a;background:{{ t.color }}">{{ t.id }}</span></sc-if>{{ t.label }}</span></sc-for>
+                </div>
+                <span style="margin-left:auto;font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d;margin-right:2px">Compare by</span>
+                <div style="display:flex;background:#2c2b28;border-radius:6px;padding:2px;gap:1px">
+                  <sc-for list="{{ bases }}" as="b" hint-placeholder-count="3"><span onClick="{{ b.on }}" style="cursor:pointer;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:{{ b.bg }};color:{{ b.fg }}">{{ b.label }}</span></sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ isTrackBasis }}">
+                <div style="position:relative;height:18px;margin:6px 14px 0 120px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">
+                  <span style="position:absolute;left:0;top:2px">S1 ›</span><span style="position:absolute;left:29.17%;top:2px">S2 ›</span><span style="position:absolute;left:66.67%;top:2px">S3 ›</span><span style="position:absolute;right:0;top:2px">Line ›</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ cmpEmpty }}"><div style="padding:24px 14px;text-align:center;font-size:12.5px;color:#9a968d">No groups yet. Use the group squares on a row, or “+ New group”.</div></sc-if>
+              <sc-for list="{{ cmp }}" as="g" hint-placeholder-count="2">
+                <div style="border-bottom:1px solid #34332f">
+                  <sc-if value="{{ g.collapsed }}">
+                    <div onClick="{{ g.expand }}" title="Focus this group" style="cursor:pointer;display:flex;align-items:center;gap:10px;height:30px;padding:0 14px;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums">
+                      <span style="width:16px;height:16px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#1b1b1a;background:{{ g.color }}">{{ g.id }}</span>
+                      <span style="font-weight:600;width:84px;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span>
+                      <span style="display:flex;gap:8px;min-width:0;overflow:hidden"><sc-for list="{{ g.members }}" as="m"><span style="display:flex;align-items:center;gap:4px"><span style="width:3px;height:11px;border-radius:2px;background:{{ m.hex }}"></span><span style="font-weight:600">{{ m.tla }}</span><span style="color:#9a968d;font-size:11px">P{{ m.pos }}</span></span></sc-for></span>
+                      <span style="margin-left:auto;color:#9a968d">Best last <span style="color:#ededea;font-weight:600">{{ g.bestLast }}</span> {{ g.bestLastTla }}</span>
+                      <span style="color:#9a968d">Spread <span style="color:#ededea;font-weight:600">{{ g.spread }}</span></span>
+                      <span style="color:#9a968d;font-size:11px">Focus ›</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ g.expanded }}">
+                    <div style="display:flex;align-items:center;gap:8px;padding:6px 14px;background:#2a2a28;white-space:nowrap">
+                      <span style="width:17px;height:17px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#1b1b1a;background:{{ g.color }}">{{ g.id }}</span>
+                      <span style="font-size:12.5px;font-weight:600">{{ g.name }}</span><span style="font-size:11.5px;color:#9a968d">{{ g.n }} · {{ g.posRange }}</span>
+                      <span style="margin-left:auto;font-size:11.5px;color:#9a968d;font-variant-numeric:tabular-nums">Best last <span style="color:#ededea;font-weight:600">{{ g.bestLast }}</span> {{ g.bestLastTla }} · Spread <span style="color:#ededea;font-weight:600">{{ g.spread }}</span></span>
+                    </div>
+                    <sc-if value="{{ g.isTime }}">
+                      <div style="display:grid;align-items:center;column-gap:10px;padding:5px 14px 3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;grid-template-columns:86px 66px 66px 72px 72px repeat(3,minmax(0,1fr))"><span>Driver</span><span style="text-align:right">To head</span><span style="text-align:right">Interval</span><span style="text-align:right">Last</span><span style="text-align:right">Best</span><span>S1 · Δ group</span><span>S2 · Δ group</span><span>S3 · Δ group</span></div>
+                      <sc-for list="{{ g.rows }}" as="r">
+                        <div onClick="{{ r.focus }}" style="cursor:pointer;display:grid;align-items:center;column-gap:10px;height:26px;padding:0 14px;font-size:12.5px;font-variant-numeric:tabular-nums;grid-template-columns:86px 66px 66px 72px 72px repeat(3,minmax(0,1fr))">
+                          <span style="display:flex;align-items:center;gap:7px"><span style="width:3px;height:14px;border-radius:2px;background:{{ r.hex }}"></span><span style="font-weight:700">{{ r.tla }}</span><span style="font-size:11px;color:#9a968d">P{{ r.pos }}</span></span>
+                          <span style="text-align:right;color:#b3afa6">{{ r.toHead }}</span>
+                          <span style="text-align:right;color:#b3afa6">{{ r.toPrev }}</span>
+                          <span style="text-align:right;font-weight:600;color:{{ r.lastC }};box-shadow:{{ r.lastUl }}">{{ r.lastLap }}</span>
+                          <span style="text-align:right;color:{{ r.bestC }}">{{ r.bestLap }}</span>
+                          <sc-for list="{{ r.cs }}" as="s"><span style="display:flex;align-items:baseline;gap:8px"><span style="font-weight:600;color:{{ s.c }};box-shadow:{{ s.ul }}">{{ s.v }}</span><span style="font-size:11px;color:#b3afa6">{{ s.d }}</span></span></sc-for>
+                        </div>
+                      </sc-for>
+                    </sc-if>
+                    <sc-if value="{{ g.isSec }}">
+                      <div style="display:grid;align-items:center;column-gap:16px;padding:5px 14px 3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;grid-template-columns:86px repeat(3,minmax(0,1fr))"><span>Driver</span><span>Sector 1 · mini-sectors</span><span>Sector 2 · mini-sectors</span><span>Sector 3 · mini-sectors</span></div>
+                      <sc-for list="{{ g.rows }}" as="r">
+                        <div onClick="{{ r.focus }}" style="cursor:pointer;display:grid;align-items:center;column-gap:16px;height:30px;padding:0 14px;font-size:12.5px;font-variant-numeric:tabular-nums;grid-template-columns:86px repeat(3,minmax(0,1fr))">
+                          <span style="display:flex;align-items:center;gap:7px"><span style="width:3px;height:14px;border-radius:2px;background:{{ r.hex }}"></span><span style="font-weight:700">{{ r.tla }}</span><span style="font-size:11px;color:#9a968d">P{{ r.pos }}</span></span>
+                          <sc-for list="{{ r.ss }}" as="s">
+                            <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 46px;align-items:center;gap:8px;min-width:0">
+                              <div style="display:flex;gap:2px"><sc-for list="{{ s.segs }}" as="q"><span style="flex:1;height:9px;border-radius:2px;background:{{ q.c }}"></span></sc-for></div>
+                              <span style="text-align:right;font-weight:600;color:{{ s.c }};box-shadow:{{ s.ul }}">{{ s.v }}</span>
+                              <span style="text-align:right;font-size:11px;color:#b3afa6">{{ s.d }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-for>
+                      <div style="display:grid;align-items:center;column-gap:16px;height:26px;padding:0 14px;font-size:11.5px;color:#9a968d;font-variant-numeric:tabular-nums;grid-template-columns:86px repeat(3,minmax(0,1fr));border-top:1px dashed #34332f">
+                        <span>Group best</span>
+                        <sc-for list="{{ g.secBest }}" as="b"><span style="display:flex;justify-content:flex-end;gap:6px;padding-right:54px"><span style="color:#ededea;font-weight:600">{{ b.v }}</span>{{ b.tla }}</span></sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ g.isTrack }}">
+                      <div style="display:flex;align-items:center;gap:0;padding:4px 14px 8px">
+                        <div style="width:106px;flex-shrink:0;font-size:11px;color:#9a968d;line-height:1.35">Covers <span style="color:#ededea;font-weight:600">{{ g.trackSpan }}</span> of the lap</div>
+                        <div style="position:relative;flex:1;height:52px">
+                          <div style="position:absolute;left:0;right:0;top:25px;height:2px;border-radius:1px;background:#34332f"></div>
+                          <div style="position:absolute;top:25px;height:2px;border-radius:1px;opacity:.55;left:{{ g.spanLeft }};width:{{ g.spanWidth }};background:{{ g.color }}"></div>
+                          <div style="position:absolute;left:29.17%;top:20px;width:1px;height:12px;background:#5a5852"></div>
+                          <div style="position:absolute;left:66.67%;top:20px;width:1px;height:12px;background:#5a5852"></div>
+                          <div style="position:absolute;right:0;top:16px;width:2px;height:20px;background:#9a968d"></div>
+                          <sc-for list="{{ g.dots }}" as="x">
+                            <div onClick="{{ x.focus }}" title="{{ x.title }}" style="cursor:pointer;position:absolute;top:0;bottom:0;width:0;left:{{ x.left }}">
+                              <span style="position:absolute;left:-6px;top:20px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #242423;background:{{ x.hex }}"></span>
+                              <span style="position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;top:{{ x.top }}">{{ x.label }}</span>
+                            </div>
+                          </sc-for>
+                          <sc-for list="{{ g.gaps }}" as="q"><span style="position:absolute;transform:translateX(-50%);top:36px;font-size:10px;color:#9a968d;white-space:nowrap;font-variant-numeric:tabular-nums;left:{{ q.left }}">{{ q.txt }}</span></sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </sc-if>
+          </div>
+        </div>
+
+        <div onPointerDown="{{ dragL }}" onDoubleClick="{{ resetL }}" title="Drag to resize · double-click to reset" style="cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none"><span style="width:3px;height:36px;border-radius:2px;background:{{ hL }}"></span></div>
+        <div style="border:1px solid #34332f;border-radius:10px;background:#242423;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;height:34px;border-bottom:1px solid #34332f;flex-shrink:0;white-space:nowrap"><h3 style="margin:0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Feed</h3><span style="font-size:11.5px;color:#9a968d">{{ feedNote }}</span>
+            <div style="margin-left:auto;display:flex;gap:6px"><sc-for list="{{ tally }}" as="v"><span style="display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:#2c2b28;font-size:11.5px"><span style="width:3px;height:11px;border-radius:2px;background:{{ v.hex }}"></span><b>{{ v.tla }}</b><span style="color:#9a968d">{{ v.label }}</span></span></sc-for></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;padding:7px 10px;border-bottom:1px solid #34332f;flex-shrink:0"><sc-for list="{{ chips }}" as="c" hint-placeholder-count="5"><span onClick="{{ c.on }}" style="cursor:pointer;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}<span style="opacity:.6">{{ c.count }}</span></span></sc-for></div>
+          <div style="flex:1;min-height:0;overflow:auto">
+            <sc-for list="{{ feed }}" as="f" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:36px 22px minmax(0,1fr);gap:10px;padding:7px 12px;border-bottom:1px solid #34332f;align-items:start;font-variant-numeric:tabular-nums">
+                <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:11.5px;font-weight:600">L{{ f.lap }}</span><span style="font-size:10.5px;color:#9a968d">{{ f.time5 }}</span></div>
+                <div><sc-if value="{{ f.flagSrc }}"><img src="{{ f.flagSrc }}" alt="flag" width="18" height="18"></sc-if><sc-if value="{{ f.markOn }}"><span style="display:flex;align-items:center;justify-content:center;height:16px;border-radius:4px;background:#2c2b28;color:#d8d5cf;font-size:8px;font-weight:800">{{ f.mark }}</span></sc-if><sc-if value="{{ f.isRadio }}"><span style="display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e8e6e1"><svg width="6" height="8" viewBox="0 0 13 16"><path d="M12 6.26795C13.3333 7.03775 13.3333 8.96225 12 9.73205L3 14.9282C1.66667 15.698 0 14.7358 0 13.1962L0 2.80385C0 1.26425 1.66667 0.301996 3 1.0718L12 6.26795Z" fill="#1b1b1a"></path></svg></span></sc-if></div>
+                <div style="min-width:0;font-size:12.5px;line-height:1.4;text-wrap:pretty"><sc-if value="{{ f.hasDriver }}"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:6px;font-weight:700"><span style="width:3px;height:11px;border-radius:2px;background:{{ f.hex }}"></span>{{ f.tla }}</span></sc-if><span style="color:{{ f.textC }}">{{ f.body }}</span></div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ feedEmpty }}"><div style="padding:24px 12px;text-align:center;color:#9a968d;font-size:12.5px">No messages for the isolated drivers in this filter.</div></sc-if>
+          </div>
+        </div>
+
+        <div onPointerDown="{{ dragR }}" onDoubleClick="{{ resetR }}" title="Drag to resize · double-click to reset" style="cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none"><span style="width:3px;height:36px;border-radius:2px;background:{{ hR }}"></span></div>
+        <sc-if value="{{ mapOn }}">
+          <div style="border:1px solid #34332f;border-radius:10px;background:#242423;overflow:hidden;display:flex;flex-direction:column;min-height:0">
+            <div onClick="{{ toggleMap }}" style="cursor:pointer;display:flex;align-items:center;padding:0 12px;height:34px;border-bottom:1px solid #34332f;white-space:nowrap"><h3 style="margin:0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Track map</h3><span style="margin-left:8px;font-size:12px;color:#9a968d">{{ mapNote }}</span><span style="margin-left:auto;color:#9a968d;font-size:12px">Collapse ›</span></div>
+            <div style="flex:1;margin:8px;border-radius:6px;background:repeating-linear-gradient(135deg,#1b1b1a 0 8px,#202020 8px 16px);display:flex;align-items:center;justify-content:center;color:#9a968d;font-size:12px;font-family:ui-monospace,Menlo,monospace">circuit map · Map.tsx</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ mapOff }}">
+          <div onClick="{{ toggleMap }}" style="cursor:pointer;border:1px solid #34332f;border-radius:10px;background:#242423;display:flex;align-items:center;justify-content:center"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.04em;color:#9a968d;white-space:nowrap">‹ Track map</span></div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  <aside style="width:48px;flex-shrink:0;border-left:1px solid #34332f;background:#141413;display:flex;flex-direction:column;align-items:center;padding-top:8px"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.04em;color:#9a968d;padding:6.4px 0">Properties</span></aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  state = {
+    M: null, map: false, met: false, f: "all", gap: "ahead", focus: "NOR", panel: "compare",
+    groups: [
+      { id: "A", name: "Lead fight", members: ["NOR", "VER", "RUS"] }, { id: "B", name: "McLaren", members: ["NOR", "PIA"] },
+      { id: "C", name: "Points edge", members: ["ALO", "HAD", "ALB", "SAI"] }, { id: "D", name: "Rookies", members: ["ANT", "HAD", "BEA", "BOR", "COL"] },
+    ],
+    iso: [], cmpFocus: "all", basis: "time", leftW: 900, mapW: 380, dragging: null,
+    pitColMode: "time", pitMarks: true,
+    pit: { green: { show: true, loss: 28.5 }, sc: { show: true, loss: 14 }, vsc: { show: true, loss: 19.5 } },
+  };
+  componentDidMount() { const go = () => (window.F1Mock ? this.setState({ M: window.F1Mock }) : setTimeout(go, 30)); go(); }
+  startDrag(which, e) {
+    e.preventDefault();
+    const el = e.currentTarget, r = el.getBoundingClientRect(), scale = r.width / (el.offsetWidth || r.width) || 1;
+    const x0 = e.clientX, w0 = which === "L" ? this.state.leftW : this.state.mapW;
+    this.setState({ dragging: which });
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) / scale;
+      if (which === "L") this.setState({ leftW: Math.round(Math.min(1180, Math.max(460, w0 + dx))) });
+      else this.setState({ mapW: Math.round(Math.min(720, Math.max(260, w0 - dx))) });
+    };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); this.setState({ dragging: null }); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  }
+  toggleMember(gid, tla) {
+    this.setState((s) => ({ groups: s.groups.map((g) => g.id !== gid ? g : { ...g, members: g.members.includes(tla) ? g.members.filter((x) => x !== tla) : [...g.members, tla] }) }));
+  }
+  renderVals() {
+    const S = this.state, M = S.M;
+    const GC = { A: "oklch(0.74 0.12 35)", B: "oklch(0.78 0.09 200)", C: "oklch(0.76 0.1 330)", D: "oklch(0.8 0.1 140)", E: "oklch(0.74 0.1 265)" };
+    const PM = [["green", "Green flag", "green", "#e8e6e1"], ["sc", "Safety car", "SC", "#fcd34d"], ["vsc", "Virtual SC", "VSC", "oklch(0.74 0.14 55)"]];
+    const setPit = (k, patch) => this.setState((s) => ({ pit: { ...s.pit, [k]: { ...s.pit[k], ...patch } } }));
+    const activeModes = PM.filter(([k]) => S.pit[k].show);
+    const pitColsOn = S.pitColMode !== "off", withGap = S.pitColMode === "time";
+    const colModes = pitColsOn ? activeModes : [], markModes = S.pitMarks ? activeModes : [];
+    const shownModes = pitColsOn || S.pitMarks ? activeModes : [];
+    const sw = (b) => ({ track: b ? "#e8e6e1" : "#4a4843", knob: b ? "13px" : "2px", fg: b ? "#ededea" : "#9a968d" });
+    const subnav = ["Dashboard", "Track Map", "Standings", "Weather", "Session"].map((label, i) => ({ label, badge: label === "Weather", color: i === 0 ? "#ededea" : "#9a968d", bg: i === 0 ? "#242423" : "transparent" }));
+    const HREF = { "Dashboard": "Dashboard%201d%20Sector%20Board%20Groups.dc.html", "Track Map": "Track%20Map.dc.html", "Standings": "Standings.dc.html", "Stint graph": "Stint%20Graph.dc.html", "Session": "Session.dc.html" };
+    const tabs = ["Dashboard", "Track Map", "Standings", "Stint graph", "Session"].map((title, i) => ({ title, href: HREF[title], color: i === 0 ? "#ededea" : "#9a968d", bg: i === 0 ? "#1b1b1a" : "transparent", shadow: i === 0 ? "inset 0 2px 0 #e8e6e1" : "none", xOp: i === 0 ? 0.6 : 0.3 }));
+    const on = { bg: "#e8e6e1", fg: "#1b1b1a" }, off = { bg: "transparent", fg: "#9a968d" }, offBtn = { bg: "#2c2b28", fg: "#ededea" };
+    const tOn = { fg: "#ededea", sh: "inset 0 -2px 0 #e8e6e1" }, tOff = { fg: "#9a968d", sh: "none" };
+    const common = {
+      subnav, tabs, ahead: S.gap === "ahead" ? on : off, leader: S.gap === "leader" ? on : off,
+      setAhead: () => this.setState({ gap: "ahead" }), setLeader: () => this.setState({ gap: "leader" }),
+      met: S.met ? on : offBtn, map: S.map ? on : offBtn, metOn: S.met, mapOn: S.map, mapOff: !S.map,
+      toggleMet: () => this.setState({ met: !S.met }), toggleMap: () => this.setState({ map: !S.map }),
+      mainLabel: S.gap === "ahead" ? "Interval" : "Leader", subLabel: S.gap === "ahead" ? "Leader" : "Interval",
+      isFocus: S.panel === "focus", isCompare: S.panel === "compare", tFocus: S.panel === "focus" ? tOn : tOff, tCmp: S.panel === "compare" ? tOn : tOff,
+      showFocus: () => this.setState({ panel: "focus" }), showCompare: () => this.setState({ panel: "compare" }),
+      drawerCols: `${S.leftW}px 12px minmax(240px,1fr) 12px ${S.map ? S.mapW + "px" : "40px"}`,
+      dragL: (e) => this.startDrag("L", e), dragR: (e) => S.map && this.startDrag("R", e),
+      resetL: () => this.setState({ leftW: 900 }), resetR: () => this.setState({ mapW: 380 }),
+      hL: S.dragging === "L" ? "#e8e6e1" : "#4a4843", hR: !S.map ? "transparent" : S.dragging === "R" ? "#e8e6e1" : "#4a4843",
+      pitOn: pitColsOn || S.pitMarks, marksSw: sw(S.pitMarks),
+      colOpts: [["off", "Off"], ["pos", "Position"], ["time", "Position + gap"]].map(([k, label]) => ({ label, bg: S.pitColMode === k ? "#e8e6e1" : "transparent", fg: S.pitColMode === k ? "#1b1b1a" : "#9a968d", on: () => this.setState({ pitColMode: k }) })),
+      toggleMarks: () => this.setState({ pitMarks: !S.pitMarks }),
+      focusCols: pitColsOn || S.pitMarks ? "minmax(0,1fr) minmax(0,0.9fr) 280px" : "minmax(0,1.1fr) minmax(0,1fr)",
+      pitModes: PM.map(([k, label, short, color]) => ({ label, color, loss: S.pit[k].loss, op: S.pit[k].show ? 1 : 0.6,
+        tick: S.pit[k].show ? "✓" : "", boxBg: S.pit[k].show ? "#e8e6e1" : "transparent", boxBd: S.pit[k].show ? "none" : "inset 0 0 0 1px #5a5852",
+        toggle: () => setPit(k, { show: !S.pit[k].show }),
+        dec: () => setPit(k, { loss: Math.max(0, +(S.pit[k].loss - 0.5).toFixed(1)) }), inc: () => setPit(k, { loss: +(S.pit[k].loss + 0.5).toFixed(1) }),
+        set: (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) setPit(k, { loss: v }); } })),
+      pitCols: colModes.map(([k, label, short, color]) => ({ short, color, lossTxt: "−" + S.pit[k].loss.toFixed(1) + "s" })),
+    };
+    if (!M) return { ...common, rows: [], groups: [], feed: [], chips: [], tally: [], cmp: [], cmpTabs: [], bases: [], sel: { sec: [], gm: [], stints: [] }, allChip: on };
+
+    const PIT = "oklch(0.78 0.09 235)";
+    const segC = { 2048: "#fcd34d", 2049: "#86efac", 2051: "#c4b5fd", 2064: PIT, 0: "#3a3935" };
+    const tc = (s) => (s === "purple" ? "#c4b5fd" : s === "green" ? "#86efac" : "#ededea");
+    const drsC = { off: "#5a5852", possible: "#9a968d", on: "#86efac", pit: PIT };
+    const sbest = [0, 1, 2].map((i) => Math.min(...M.drivers.map((d) => parseFloat(d.sectors[i].best))));
+    const tint = (hex, f) => `rgba(${parseInt(hex.slice(0, 2), 16)},${parseInt(hex.slice(2, 4), 16)},${parseInt(hex.slice(4, 6), 16)},${f})`;
+    const gm = (tla, big) => S.groups.map((g) => {
+      const m = g.members.includes(tla);
+      return { id: g.id, title: (m ? "Remove from " : "Add to ") + g.name, bg: m ? GC[g.id] : "transparent", fg: m ? "#1b1b1a" : "#5a5852", bd: m ? "none" : "inset 0 0 0 1px #4a4843", toggle: (e) => { e && e.stopPropagation(); this.toggleMember(g.id, tla); } };
+    });
+    const gapNum = (d) => (d.pos === 1 ? 0 : parseFloat(d.gap));
+    const lapNum = (s) => { const [m, r] = s.split(":"); return +m * 60 + parseFloat(r); };
+
+    const proj = (d, loss) => {
+      if (d.status === "PIT") return null;
+      const e = gapNum(d) + loss;
+      const others = M.drivers.filter((o) => o.tla !== d.tla);
+      const ahead = others.filter((o) => gapNum(o) < e).sort((a, b) => gapNum(b) - gapNum(a))[0];
+      const behind = others.filter((o) => gapNum(o) >= e).sort((a, b) => gapNum(a) - gapNum(b))[0];
+      const pos = 1 + others.filter((o) => gapNum(o) < e).length;
+      return { pos, ahead, behind, gapA: ahead ? e - gapNum(ahead) : null, gapB: behind ? gapNum(behind) - e : null, lost: pos - d.pos };
+    };
+    const focusD = M.drivers.find((d) => d.tla === S.focus) || M.drivers[0];
+    const markers = {};
+    markModes.forEach(([k, , , color]) => { const p = proj(focusD, S.pit[k].loss); if (p && p.ahead) (markers[p.ahead.tla] = markers[p.ahead.tla] || []).push(color); });
+    const base = M.drivers.map((d, i) => {
+      const focused = d.tla === S.focus;
+      const mk = (markers[d.tla] || []).map((c, n) => `inset 0 ${-2 - n * 3}px 0 ${c}`);
+      const pit = colModes.map(([k, label]) => { const p = proj(d, S.pit[k].loss); if (!p) return { pos: "—", gap: "", showGap: false, c: "#9a968d", title: "In pit lane" };
+        return { showGap: withGap, pos: "P" + p.pos, gap: p.gapA != null ? "+" + p.gapA.toFixed(1) : "", c: p.lost <= 0 ? "#ededea" : p.lost <= 2 ? "#d8d5cf" : "#b3afa6",
+          title: `${label}: rejoins P${p.pos}${p.ahead ? ", " + p.gapA.toFixed(1) + "s behind " + p.ahead.tla : ""}${p.behind ? ", " + p.gapB.toFixed(1) + "s ahead of " + p.behind.tla : ""}` }; });
+      const gv = d.pos === 1 ? { main: S.gap === "ahead" ? "LAP 38" : "LEADER", sub: "", mainC: "#ededea" }
+        : S.gap === "ahead" ? { main: d.interval, sub: d.gap, mainC: d.catching ? "#86efac" : "#ededea" } : { main: d.gap, sub: d.interval, mainC: "#ededea" };
+      return {
+        ...d, ...gv, hex: "#" + d.color,
+        drsC: drsC[d.drs], drsLabel: d.drs === "pit" ? "PIT" : "DRS",
+        tireSrc: `web/public/tires/${d.compound}.svg`, tireTxt: d.tireLaps + (d.tireNew ? "" : "*"), stopsTxt: d.stops + (d.stops === 1 ? " stop" : " stops"),
+        posC: d.posState === "gain" ? "#86efac" : d.posState === "loss" ? "#e5584f" : "#9a968d",
+        lastC: tc(d.lastState), bestLapC: d.fastest ? "#c4b5fd" : "#9a968d",
+        thrW: d.throttle + "%", brkW: d.brake ? "100%" : "0%", brkC: d.brake ? "#e5584f" : "#34332f",
+        intervalTxt: d.pos === 1 ? "Leader" : d.interval,
+        sec: d.sectors.map((s, k) => ({ n: k + 1, value: s.value, segs: s.segs.map((x) => ({ c: segC[x] })), c: tc(s.state), delta: "+" + (parseFloat(s.value) - sbest[k]).toFixed(3) })),
+        stints: d.tireHistory.map((c, k, arr) => ({ src: `web/public/tires/${c}.svg`, laps: k === arr.length - 1 ? d.tireLaps + " L" : (k === 0 ? 38 - d.tireLaps - (arr.length > 2 ? 9 : 0) : 9) + " L" })),
+        bg: focused ? "#3a3935" : tint(d.color, i % 2 ? 0.07 : 0.11), ring: [focused ? "inset 0 0 0 1px #9a968d" : d.fastest ? "inset 2px 0 0 #c4b5fd" : null, ...mk].filter(Boolean).join(", ") || "none",
+        pit, gm: gm(d.tla), focus: () => this.setState({ focus: d.tla }),
+      };
+    });
+
+    const isoSet = S.iso.length ? new Set(S.groups.filter((g) => S.iso.includes(g.id)).flatMap((g) => g.members)) : null;
+    const rows = isoSet ? base.filter((d) => isoSet.has(d.tla)) : base;
+    const sel = base.find((d) => d.tla === S.focus) || base[0];
+
+    const groups = S.groups.map((g) => {
+      const isIso = S.iso.includes(g.id);
+      return {
+        ...g, color: GC[g.id], count: g.members.length, bg: isIso ? "#e8e6e1" : "#2c2b28", fg: isIso ? "#1b1b1a" : "#d8d5cf",
+        iso: () => this.setState((s) => ({ iso: s.iso.includes(g.id) ? s.iso.filter((x) => x !== g.id) : [...s.iso, g.id] })),
+        remove: (e) => { e && e.stopPropagation(); this.setState((s) => ({ groups: s.groups.filter((x) => x.id !== g.id), iso: s.iso.filter((x) => x !== g.id) })); },
+      };
+    });
+    const free = ["A", "B", "C", "D", "E"].find((id) => !S.groups.some((g) => g.id === id));
+
+    const cmpGroups = S.iso.length ? S.groups.filter((g) => S.iso.includes(g.id)) : S.groups;
+    const cf = cmpGroups.some((g) => g.id === S.cmpFocus) ? S.cmpFocus : "all";
+    const LAP = 95.5, lead = base[0], f0 = (lead.progress + 0.5) / 24;
+    const trackOf = (d) => { let f = f0 - gapNum(d) / LAP, lapped = 0; while (f < 0) { f += 1; lapped++; } return { f, lapped }; };
+    const pct = (f) => (f * 100).toFixed(2) + "%";
+    const cmp = cmpGroups.map((g) => {
+      const ds = base.filter((d) => g.members.includes(d.tla));
+      const expanded = cf === "all" || cf === g.id;
+      const flags = { expanded, collapsed: !expanded, isTime: S.basis === "time", isSec: S.basis === "sectors", isTrack: S.basis === "track", expand: () => this.setState({ cmpFocus: g.id }) };
+      if (!ds.length) return { ...flags, id: g.id, name: g.name, color: GC[g.id], n: "empty", posRange: "", bestLast: "—", bestLastTla: "", spread: "—", rows: [], members: [], dots: [], gaps: [], secBest: [], trackSpan: "—", spanLeft: "0%", spanWidth: "0%" };
+      const head = ds[0];
+      const bestK = [0, 1, 2].map((k) => Math.min(...ds.map((d) => parseFloat(d.sectors[k].value))));
+      const bl = ds.reduce((a, d) => (lapNum(d.lastLap) < lapNum(a.lastLap) ? d : a), ds[0]);
+      const bb = ds.reduce((a, d) => (lapNum(d.bestLap) < lapNum(a.bestLap) ? d : a), ds[0]);
+      const spread = gapNum(ds[ds.length - 1]) - gapNum(head);
+      const multi = ds.length > 1, ul = "inset 0 -2px 0 " + GC[g.id];
+      const tr = ds.map((d) => ({ d, ...trackOf(d) })).sort((a, b) => b.f - a.f);
+      const dots = tr.map((t, i) => ({ left: pct(t.f), hex: t.d.hex, label: t.d.tla + (t.lapped ? " −" + t.lapped + "L" : ""), top: i % 2 ? "38px" : "2px", title: `${t.d.tla} · P${t.d.pos} · ${(t.f * 100).toFixed(0)}% of lap`, focus: () => this.setState({ focus: t.d.tla, panel: "focus" }) }));
+      const gaps = tr.slice(1).map((t, i) => { const a = tr[i]; return { left: pct((a.f + t.f) / 2), txt: ((a.f - t.f) * LAP).toFixed(1) + "s" }; }).filter((q, i) => (tr[i].f - tr[i + 1].f) > 0.035);
+      const fMax = tr[0].f, fMin = tr[tr.length - 1].f;
+      return {
+        ...flags, id: g.id, name: g.name, color: GC[g.id], n: ds.length + (ds.length === 1 ? " driver" : " drivers"),
+        posRange: ds.length > 1 ? "P" + head.pos + "–P" + ds[ds.length - 1].pos : "P" + head.pos,
+        members: ds.map((d) => ({ tla: d.tla, hex: d.hex, pos: d.pos })),
+        bestLast: bl.lastLap, bestLastTla: bl.tla, spread: multi ? spread.toFixed(3) + "s" : "—",
+        dots, gaps: dots.length > 1 ? gaps : [], trackSpan: multi ? ((fMax - fMin) * 100).toFixed(0) + "%" : "—", spanLeft: pct(fMin), spanWidth: pct(fMax - fMin),
+        secBest: [0, 1, 2].map((k) => ({ v: bestK[k].toFixed(3), tla: ds.find((d) => parseFloat(d.sectors[k].value) === bestK[k]).tla })),
+        rows: ds.map((d, i) => ({
+          tla: d.tla, pos: d.pos, hex: d.hex, lastLap: d.lastLap, bestLap: d.bestLap,
+          lastC: d === bl && multi ? "#ededea" : "#b3afa6", lastUl: d === bl && multi ? ul : "none", bestC: d === bb && multi ? "#ededea" : "#9a968d",
+          toHead: d === head ? "—" : "+" + (gapNum(d) - gapNum(head)).toFixed(3),
+          toPrev: i === 0 ? "—" : "+" + (gapNum(d) - gapNum(ds[i - 1])).toFixed(3),
+          cs: d.sectors.map((s, k) => { const v = parseFloat(s.value); const best = v === bestK[k]; return { v: s.value, d: best ? "best" : "+" + (v - bestK[k]).toFixed(3), c: best ? "#ededea" : "#b3afa6", ul: best && multi ? ul : "none" }; }),
+          ss: d.sectors.map((s, k) => { const v = parseFloat(s.value); const best = v === bestK[k]; return { segs: s.segs.map((x) => ({ c: segC[x] })), v: s.value, d: best ? "best" : "+" + (v - bestK[k]).toFixed(3), c: tc(s.state), ul: best && multi ? ul : "none" }; }),
+          focus: () => this.setState({ focus: d.tla, panel: "focus" }),
+        })),
+      };
+    });
+    const segOn = { bg: "#e8e6e1", fg: "#1b1b1a" }, segOff = { bg: "transparent", fg: "#9a968d" };
+    const cmpTabs = [{ key: "all", label: "All groups", hasDot: false }, ...cmpGroups.map((g) => ({ key: g.id, id: g.id, label: g.name, hasDot: true, color: GC[g.id] }))]
+      .map((t) => ({ ...t, ...(cf === t.key ? segOn : segOff), on: () => this.setState({ cmpFocus: t.key }) }));
+    const bases = [["time", "Time"], ["sectors", "Sectors"], ["track", "Track position"]].map(([k, label]) => ({ label, ...(S.basis === k ? segOn : segOff), on: () => this.setState({ basis: k }) }));
+
+    const FT = [["all", "All"], ["flag", "Flags"], ["steward", "Stewards"], ["limits", "Track limits"], ["radio", "Radio"]];
+    const mark = { steward: "FIA", limits: "TL", flag: "RC" };
+    let feedAll = M.feed.map((f) => ({
+      ...f, hex: f.color ? "#" + f.color : "#9a968d", hasDriver: !!f.tla,
+      flagSrc: f.flag ? `web/public/flags/${f.flag}-flag.svg` : null, isRadio: f.type === "radio",
+      markOn: !f.flag && f.type !== "radio", mark: mark[f.type],
+      body: f.type === "radio" ? `Team radio · ${f.dur}` : f.text, textC: f.type === "radio" ? "#9a968d" : "#ededea", time5: f.time.slice(0, 5),
+    }));
+    if (isoSet) feedAll = feedAll.filter((f) => !f.tla || isoSet.has(f.tla));
+    const chips = FT.map(([key, label]) => ({ label, count: key === "all" ? feedAll.length : feedAll.filter((f) => f.type === key).length, bg: S.f === key ? "#e8e6e1" : "#2c2b28", fg: S.f === key ? "#1b1b1a" : "#d8d5cf", on: () => this.setState({ f: key }) }));
+    const feed = S.f === "all" ? feedAll : feedAll.filter((f) => f.type === S.f);
+    const tally = M.violations.filter((v) => !isoSet || isoSet.has(v.tla)).map((v) => ({ ...v, hex: "#" + v.color, label: `${v.count} TL` }));
+    const isoNames = S.groups.filter((g) => S.iso.includes(g.id)).map((g) => g.id).join(" + ");
+
+    return {
+      ...common, rows, groups, cmp, cmpTabs, bases, isTrackBasis: S.basis === "track" && cmp.length > 0, cmpEmpty: cmp.length === 0, cmpCount: cmpGroups.length,
+      allChip: S.iso.length ? { bg: "#2c2b28", fg: "#d8d5cf" } : on, clearIso: () => this.setState({ iso: [] }),
+      canAdd: !!free, focusTla: sel.tla,
+      addGroup: () => this.setState((s) => ({ groups: [...s.groups, { id: free, name: "Group " + free, members: [s.focus] }] })),
+      isoNote: isoSet ? `Isolating ${isoNames} · ${rows.length} of 20` : "",
+      cols: `${S.groups.length * 14 + 2}px 20px 74px 34px 88px 28px 68px 72px 72px 72px ${colModes.map(() => (withGap ? "64px" : "40px")).join(" ")} repeat(3,minmax(150px,1fr))` + (S.met ? " 140px" : ""),
+      sb0: sbest[0].toFixed(3), sb1: sbest[1].toFixed(3), sb2: sbest[2].toFixed(3),
+      sel: { ...sel, gm: gm(sel.tla), pitDetail: shownModes.map(([k, label, short, color]) => { const p = proj(focusD, S.pit[k].loss);
+        if (!p) return { label, color, lossTxt: S.pit[k].loss.toFixed(1) + "s", pos: "In pit lane", delta: "", c: "#9a968d", between: "" };
+        return { label, color, lossTxt: S.pit[k].loss.toFixed(1) + "s", pos: "P" + p.pos, delta: p.lost > 0 ? "−" + p.lost + (p.lost === 1 ? " place" : " places") : "no places lost", c: p.lost > 2 ? "#b3afa6" : "#ededea",
+          between: [p.ahead ? p.gapA.toFixed(1) + "s behind " + p.ahead.tla : "Leads", p.behind ? p.gapB.toFixed(1) + "s ahead of " + p.behind.tla : null].filter(Boolean).join(" · ") }; }) },
+      selPitEmpty: shownModes.length === 0, isoOn: !!isoSet,
+      panelHint: S.panel === "compare" ? "" : "Δ to session-best sector",
+      chips, feed, feedEmpty: feed.length === 0, tally, feedNote: isoSet ? "Isolated drivers + general" : "",
+      mapNote: isoSet ? "Isolated cars highlighted" : "Marina Bay",
+    };
+  }
+}
+</script>
+</body>
+</html>

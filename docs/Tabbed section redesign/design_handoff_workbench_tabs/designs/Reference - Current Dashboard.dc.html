@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="mock-race.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#1b1b1a;color:#ededea;font-family:"Inter",system-ui,sans-serif;font-size:14px} p{margin:0}
+a{color:#3b82f6;text-decoration:none} a:hover{text-decoration:underline}
+</style>
+</helmet>
+<div data-screen-label="Current dashboard" style="width:1920px;height:1080px;display:flex;overflow:hidden;background:#1b1b1a;color:#ededea;font-family:'Inter',system-ui,sans-serif;font-size:14px">
+  <aside style="width:248px;background:#141413;padding:16px 12px;display:flex;flex-direction:column;flex-shrink:0">
+    <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 20px">
+      <span style="display:flex;padding:4.8px;border-radius:6px;color:#9a968d"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span>
+      <span style="font-weight:700;font-size:16.8px">F1 Analytics</span>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:2.4px">
+      <div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;background:#242423;color:#ededea;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14px;font-weight:500"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 12h16M12 4v16M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Timing</span><span style="margin-left:auto;background:#e8e6e1;color:#1b1b1a;border-radius:999px;font-size:10.4px;padding:.8px 6.4px;font-weight:700">1</span></div>
+      <div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;color:#9a968d;font-size:14px;font-weight:500"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 19V10M10 19V5M16 19v-7M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Analysis</span></div>
+      <div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;color:#9a968d;font-size:14px;font-weight:500"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Data</span></div>
+    </nav>
+    <div style="margin-top:auto">
+      <div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;color:#9a968d;font-size:14px;font-weight:500"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.2M12 18.8V21M4.9 6.5l1.6 1.6M17.5 15.9l1.6 1.6M3 12h2.2M18.8 12H21M4.9 17.5l1.6-1.6M17.5 8.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Settings</span></div>
+      <div style="padding:6.4px 11.2px 3.2px;font-size:12px;color:#9a968d">analyst@gelosoft.app</div>
+    </div>
+  </aside>
+
+  <div style="width:220px;flex-shrink:0;border-right:1px solid #34332f;background:#141413;padding:16px 9.6px">
+    <h2 style="margin:0 8px 16px;font-size:17.6px">Timing</h2>
+    <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:#9a968d;margin:16px 9.6px 5.6px">Views</div>
+    <sc-for list="{{ subnav }}" as="it" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:10.4px;padding:8px 9.6px;border-radius:10px;font-size:14px;font-weight:500;color:{{ it.color }};background:{{ it.bg }}"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M6 4h12v16H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg><span>{{ it.label }}</span><sc-if value="{{ it.badge }}"><span style="margin-left:auto;background:#e8e6e1;color:#1b1b1a;border-radius:999px;font-size:10.4px;padding:.8px 6.4px;font-weight:700">1</span></sc-if></div>
+    </sc-for>
+  </div>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#1b1b1a">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:7.2px 13.6px;border-bottom:1px solid #34332f;background:#141413">
+      <div style="display:flex;flex-direction:column;gap:.8px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Now</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">21:07:03</strong></div>
+      <div style="display:flex;flex-direction:column;gap:.8px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Grand Prix</span><span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:3.2px 6.4px;font-size:14px">Singapore Grand Prix ▾</span></div>
+      <div style="display:flex;flex-direction:column;gap:.8px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Session</span><span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:3.2px 6.4px;font-size:14px">Race ▾</span></div>
+      <div style="display:flex;flex-direction:column;gap:.8px"><span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">Remaining</span><strong style="font-variant-numeric:tabular-nums;font-size:15.2px;line-height:1.2">00:58:12</strong></div>
+      <div style="display:flex;align-items:center;gap:7.2px;flex:1;min-width:256px">
+        <span style="background:#2c2b28;color:#ededea;padding:4.5px 9.6px;border-radius:6px;font-size:12.5px;font-weight:600">Play</span>
+        <span style="border:1px solid #34332f;border-radius:6px;background:#242423;padding:3.2px 6.4px">1× ▾</span>
+        <div style="flex:1;min-width:96px;height:4px;border-radius:2px;background:#34332f;position:relative"><div style="width:57%;height:4px;border-radius:2px;background:#e8e6e1"></div><div style="position:absolute;left:57%;top:-6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#e8e6e1"></div></div>
+        <span style="font-variant-numeric:tabular-nums;font-size:12.8px;white-space:nowrap">1:04:11 / 1:52:40</span>
+        <span style="font-size:10.4px;letter-spacing:.04em;text-transform:uppercase;color:#9a968d">5/10/2025, 21:07:03</span>
+        <span style="background:#2c2b28;color:#ededea;padding:4.5px 9.6px;border-radius:6px;font-size:12.5px;font-weight:600">Live</span>
+      </div>
+    </div>
+    <div style="display:flex;border-bottom:1px solid #34332f;background:#141413;min-height:40px">
+      <div style="display:flex;align-items:center;gap:7.2px;padding:8px 12px;border-right:1px solid #34332f;background:#242423;color:#ededea;font-size:14px;font-weight:500">Dashboard<span style="opacity:.5">✕</span></div>
+      <div style="display:flex;align-items:center;gap:7.2px;padding:8px 12px;border-right:1px solid #34332f;color:#9a968d;font-size:14px;font-weight:500">Track Map<span style="opacity:.5">✕</span></div>
+      <div style="display:flex;align-items:center;gap:7.2px;padding:8px 12px;border-right:1px solid #34332f;color:#9a968d;font-size:14px;font-weight:500">Standings<span style="opacity:.5">✕</span></div>
+      <div style="margin-left:auto;display:flex;align-items:center;padding:8px 12px;border-left:1px solid #34332f;color:#9a968d">＋</div>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:16px 20px">
+      <div style="background:#09090b;color:#fff;min-height:100%;border-radius:10px;padding:8px">
+        <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;border-radius:8px;border:1px solid #27272a;padding:8px">
+          <div style="width:12px;height:12px;border-radius:50%;background:#10b981"></div>
+          <div style="display:flex;justify-content:space-between;gap:16px">
+            <sc-for list="{{ gauges }}" as="g" hint-placeholder-count="3">
+              <div style="position:relative;display:flex;width:55px;height:55px;align-items:center;justify-content:center;border-radius:50%;background:#000">
+                <svg width="50" height="50" viewBox="0 0 50 50" fill="none" style="position:absolute"><defs><linearGradient id="{{ g.gid }}"><stop offset="0%" stop-color="{{ g.c0 }}"></stop><stop offset="10%" stop-color="{{ g.c1 }}"></stop><stop offset="30%" stop-color="{{ g.c2 }}"></stop><stop offset="60%" stop-color="{{ g.c3 }}"></stop><stop offset="90%" stop-color="{{ g.c4 }}"></stop></linearGradient></defs><path d="M 42.24 39.46 A 22.5 22.5 0 1 0 7.76 39.46" stroke-width="5" stroke="{{ g.url }}" stroke-linecap="round"></path><circle cx="{{ g.dx }}" cy="{{ g.dy }}" r="3.5" fill="none" stroke="black" stroke-width="3"></circle></svg>
+                <div style="margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px"><p style="height:22px;font-size:20px;font-weight:500;color:#F2F2F2">{{ g.value }}</p><sc-if value="{{ g.isLabel }}"><p style="height:11px;font-size:10px;font-weight:500;color:#67E151">{{ g.label }}</p></sc-if><sc-if value="{{ g.isIcon }}"><img src="web/public/icons/humidity.svg" alt="humidity" style="height:11px;width:auto"></sc-if></div>
+              </div>
+            </sc-for>
+            <div style="display:flex;width:55px;height:55px;align-items:center;justify-content:center;border-radius:50%;background:#000"><img src="web/public/icons/cloud.rain.svg" alt="no rain" style="height:25px;width:auto"></div>
+            <div style="display:flex;width:55px;height:55px;align-items:center;justify-content:center;border-radius:50%;background:#000"><div style="display:flex;flex-direction:column;align-items:center"><p style="font-size:10px;line-height:1;font-weight:500;color:#60a5fa">NE</p><p style="font-size:20px;line-height:1;font-weight:500">1.4</p><p style="font-size:10px;line-height:1;font-weight:500">m/s</p></div></div>
+          </div>
+          <span style="width:48px;border-radius:8px;background:#27272a;padding:4px;text-align:center;font-size:14px">0</span>
+          <div style="display:flex;width:32px;height:32px;align-items:center;justify-content:center"><svg width="10" height="14" viewBox="0 0 10 14" fill="none"><rect x="7" width="3" height="14" rx="1.5" fill="white"></rect><rect width="3" height="14" rx="1.5" fill="white"></rect></svg></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="display:flex;align-items:center;gap:6px;border-radius:6px;border:1px solid rgba(6,95,70,.6);background:rgba(2,44,34,.5);color:#6ee7b7;padding:4px 8px;font-size:12px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#10b981"></span>GPS<span style="color:#059669">·DB</span></span>
+            <span style="display:flex;align-items:center;gap:6px;border-radius:6px;border:1px solid rgba(6,95,70,.6);background:rgba(2,44,34,.5);color:#6ee7b7;padding:4px 8px;font-size:12px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#10b981"></span>Telemetry<span style="color:#059669">·DB</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px">
+            <p style="font-size:30px;font-weight:800;white-space:nowrap">38 / 62</p>
+            <div style="display:flex;height:32px;align-items:center;border-radius:6px;padding:0 8px;background:#10b981;box-shadow:0 0 60px 10px #34b981"><p style="font-size:18px;font-weight:500">Track Clear</p></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="overflow-x:auto">
+            <div style="display:flex;width:fit-content;flex-direction:column;gap:2px">
+              <div style="display:grid;grid-template-columns:5.5rem 3.5rem 5.5rem 4rem 5rem 5.5rem auto;align-items:center;gap:8px;padding:4px 8px;font-size:14px;font-weight:500;color:#71717a"><p>Position</p><p>DRS</p><p>Tire</p><p>Info</p><p>Gap</p><p>LapTime</p><p>Sectors</p></div>
+              <sc-for list="{{ drivers }}" as="d" hint-placeholder-count="20">
+                <div style="display:flex;flex-direction:column;gap:4px;border-radius:8px;padding:6px;user-select:none;background:{{ d.rowBg }};box-shadow:{{ d.ring }};opacity:{{ d.opacity }}">
+                  <div style="display:grid;grid-template-columns:5.5rem 3.5rem 5.5rem 4rem 5rem 5.5rem auto;align-items:center;gap:8px">
+                    <div style="display:flex;min-width:100%;align-items:center;justify-content:space-between;gap:2px;border-radius:8px;padding:4px;font-weight:900;background:{{ d.hex }}"><p style="padding:0 4px;font-size:20px;line-height:1">{{ d.pos }}</p><div style="display:flex;align-items:center;justify-content:center;border-radius:6px;background:#fff;padding:0 4px"><p style="font-family:ui-monospace,Menlo,monospace;font-size:16px;line-height:1.5;color:{{ d.hex }}">{{ d.tla }}</p></div></div>
+                    <span style="display:inline-flex;height:32px;width:100%;align-items:center;justify-content:center;border-radius:6px;border:2px solid {{ d.drsColor }};color:{{ d.drsColor }};font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:16px">{{ d.drsText }}</span>
+                    <div style="display:flex;align-items:center;gap:8px;place-self:start"><img src="{{ d.tireSrc }}" width="32" height="32" alt="{{ d.compound }}"><div><p style="line-height:1;font-weight:500;white-space:nowrap">L {{ d.tireLapsText }}</p><p style="font-size:14px;line-height:1;color:#71717a;white-space:nowrap">PIT {{ d.stops }}</p></div></div>
+                    <div style="place-self:start"><p style="font-size:18px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;color:{{ d.posColor }}">{{ d.posChangeText }}</p><p style="font-size:14px;line-height:1;color:#71717a">{{ d.status }}</p></div>
+                    <div style="place-self:start"><p style="font-size:18px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.interval }}</p><p style="font-size:14px;line-height:1;color:#71717a;font-variant-numeric:tabular-nums">{{ d.gap }}</p></div>
+                    <div style="place-self:start"><p style="font-size:18px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;color:{{ d.lastColor }}">{{ d.lastLap }}</p><p style="font-size:14px;line-height:1;font-variant-numeric:tabular-nums;color:{{ d.bestColor }}">{{ d.bestLap }}</p></div>
+                    <div style="display:flex;gap:8px">
+                      <sc-for list="{{ d.sectors }}" as="s" hint-placeholder-count="3">
+                        <div style="display:flex;flex-direction:column;gap:4px">
+                          <div style="display:flex;flex-direction:row;gap:4px"><sc-for list="{{ s.segs }}" as="seg"><div style="width:10px;height:5px;border-radius:2px;background:{{ seg.c }}"></div></sc-for></div>
+                          <div style="display:flex;align-items:center;gap:4px"><p style="font-size:18px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;color:{{ s.color }}">{{ s.value }}</p><p style="font-size:14px;line-height:1;font-variant-numeric:tabular-nums;color:{{ s.bestColor }}">{{ s.best }}</p></div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="height:420px;border-radius:8px;border:1px dashed #27272a;display:flex;align-items:center;justify-content:center;color:#52525b;font-size:13px">Track map (circuit outline + car positions, components/dashboard/Map.tsx)</div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+            <div style="height:30rem;overflow-y:auto;border-radius:8px;border:1px solid #27272a;padding:8px">
+              <ul style="display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none">
+                <sc-for list="{{ rc }}" as="m" hint-placeholder-count="5">
+                  <li style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-radius:8px;padding:8px"><div><div style="display:flex;align-items:center;gap:4px;font-size:14px;line-height:1;color:#71717a"><p>Lap {{ m.lap }}</p>·<span>{{ m.time }}</span>·<span style="color:#3f3f46">{{ m.track }}</span></div><p style="font-size:14px">{{ m.text }}</p></div><sc-if value="{{ m.flagSrc }}"><img src="{{ m.flagSrc }}" alt="flag" width="25" height="25"></sc-if></li>
+                </sc-for>
+              </ul>
+            </div>
+            <div style="height:30rem;overflow-y:auto;border-radius:8px;border:1px solid #27272a;padding:8px">
+              <ul style="display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none">
+                <sc-for list="{{ radios }}" as="r" hint-placeholder-count="4">
+                  <li style="display:flex;flex-direction:column;gap:4px;border-radius:8px;padding:8px;background:{{ r.favBg }}"><div style="display:flex;align-items:center;gap:4px;font-size:14px;line-height:1;color:#71717a"><span>{{ r.time }}</span>·<span style="color:#3f3f46">{{ r.track }}</span></div>
+                    <div style="display:flex;align-items:center;gap:4px"><div style="display:flex;width:fit-content;align-items:center;border-radius:8px;padding:4px;font-weight:900;background:{{ r.hex }}"><div style="display:flex;align-items:center;border-radius:6px;background:#fff;padding:0 4px"><p style="font-family:ui-monospace,Menlo,monospace;color:{{ r.hex }}">{{ r.tla }}</p></div></div><div style="display:flex;width:32px;height:32px;align-items:center;justify-content:center"><svg width="13" height="16" viewBox="0 0 13 16" fill="none"><path d="M12 6.26795C13.3333 7.03775 13.3333 8.96225 12 9.73205L3 14.9282C1.66667 15.698 0 14.7358 0 13.1962L0 2.80385C0 1.26425 1.66667 0.301996 3 1.0718L12 6.26795Z" fill="white"></path></svg></div><div style="height:8px;width:100%;max-width:240px;overflow:hidden;border-radius:12px;background:rgba(255,255,255,.5)"></div></div>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+            <div style="height:30rem;overflow-y:auto;border-radius:8px;border:1px solid #27272a;padding:8px">
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ violations }}" as="v" hint-placeholder-count="2">
+                  <div style="display:flex;gap:8px;padding:6px"><div style="display:flex;height:fit-content;align-items:center;border-radius:8px;padding:4px;font-weight:900;background:{{ v.hex }}"><div style="display:flex;align-items:center;border-radius:6px;background:#fff;padding:0 4px"><p style="font-family:ui-monospace,Menlo,monospace;color:{{ v.hex }}">{{ v.tla }}</p></div></div><div style="display:flex;flex-direction:column;justify-content:space-around;font-size:14px;line-height:1;color:#52525b"><p>{{ v.label }}</p></div></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <aside style="width:48px;flex-shrink:0;border-left:1px solid #34332f;background:#141413;display:flex;flex-direction:column;align-items:center;padding-top:8px">
+    <span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:11.5px;letter-spacing:.04em;color:#9a968d;padding:6.4px 0">Properties</span>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  state = { d: null };
+  componentDidMount() { const go = () => window.F1Mock ? this.setState({ d: window.F1Mock }) : setTimeout(go, 30); go(); }
+  renderVals() {
+    const M = this.state.d;
+    const subnav = ["Dashboard", "Track Map", "Standings", "Weather", "Session"].map((label, i) => ({ label, badge: label === "Weather", color: i === 0 ? "#ededea" : "#9a968d", bg: i === 0 ? "#242423" : "transparent" }));
+    if (!M) return { subnav, drivers: [], rc: [], radios: [], violations: [], gauges: [] };
+    const seg = { 2048: "#fbbf24", 2049: "#10b981", 2051: "#7c3aed", 2064: "#3b82f6", 0: "#3f3f46" };
+    const t = (s) => s === "purple" ? "#7c3aed" : s === "green" ? "#10b981" : "#ffffff";
+    const drs = { off: "#3f3f46", possible: "#a1a1aa", on: "#10b981", pit: "#06b6d4" };
+    const drivers = M.drivers.map((d) => ({
+      ...d, hex: "#" + d.color, ring: d.fastest ? "0 0 0 2px rgba(167,139,250,.6)" : d.fav ? "0 0 0 1px rgba(56,189,248,.6)" : "none", opacity: 1,
+      drsColor: drs[d.drs], drsText: d.drs === "pit" ? "PIT" : "DRS", tireSrc: `web/public/tires/${d.compound}.svg`, tireLapsText: d.tireLaps + (d.tireNew ? "" : "*"),
+      posColor: d.posState === "gain" ? "#10b981" : d.posState === "loss" ? "#ef4444" : "#71717a",
+      interval: d.pos === 1 ? d.gap : d.interval, gap: d.pos === 1 ? "-- ---" : d.gap,
+      lastColor: t(d.lastState), bestColor: d.fastest ? "#7c3aed" : "#71717a",
+      sectors: d.sectors.map((s) => ({ ...s, segs: s.segs.map((x) => ({ c: seg[x] })), color: t(s.state), bestColor: s.bestOverall ? "#7c3aed" : "#71717a" })),
+    }));
+    const flagSrc = (f) => f ? `web/public/flags/${f}-flag.svg` : null;
+    const rc = M.feed.filter((f) => f.type !== "radio" && f.flag !== "blue").map((f) => ({ ...f, flagSrc: flagSrc(f.flag) }));
+    const radios = M.feed.filter((f) => f.type === "radio").map((f) => ({ ...f, hex: "#" + f.color, favBg: f.tla === "ALO" ? "rgba(7,89,133,.3)" : "transparent" }));
+    const violations = M.violations.map((v) => ({ ...v, hex: "#" + v.color, label: `${v.count} Violation${v.count > 1 ? "s" : ""}` }));
+    const dot = (v, max) => { const a = (-130 + 260 * Math.min(v / max, 1) - 90) * Math.PI / 180; return { dx: 25 + 22.5 * Math.cos(a), dy: 25 + 22.5 * Math.sin(a) }; };
+    const temp = ["#BFDC30", "#B3FE00", "#FFE620", "#FF9500", "#FA114F"], hum = ["#01DF6E", "#55CAF1", "#4EBCFA", "#36A6F9", "#5855D6"];
+    const mk = (gid, cs, value, max, label) => ({ gid, url: `url(#${gid})`, c0: cs[0], c1: cs[1], c2: cs[2], c3: cs[3], c4: cs[4], value, label, isLabel: !!label, isIcon: !label, ...dot(value, max) });
+    const W = M.weather;
+    const gauges = [mk("gT", temp, W.track, 60, "TRC"), mk("gA", temp, W.air, 40, "AIR"), mk("gH", hum, W.humidity, 100, null)];
+    return { subnav, drivers, rc, radios, violations, gauges };
+  }
+}
+</script>
+</body>
+</html>

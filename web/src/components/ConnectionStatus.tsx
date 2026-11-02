@@ -7,5 +7,5 @@ type Props = {
 };
 
 export default function ConnectionStatus({ connected }: Props) {
-	return <div className={clsx("size-3 rounded-full", connected ? "bg-emerald-500" : "animate-pulse bg-red-500")} />;
+	return <div className={clsx("transport-conn", connected ? "" : "off")} />;
 }

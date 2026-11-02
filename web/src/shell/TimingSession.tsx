@@ -6,14 +6,8 @@ import { useSocket } from "@/hooks/useSocket";
 import { useStores } from "@/hooks/useStores";
 import { useWakeLock } from "@/hooks/useWakeLock";
 
-import ConnectionStatus from "@/components/ConnectionStatus";
-import DataAvailability from "@/components/DataAvailability";
-import DelayInput from "@/components/DelayInput";
-import DelayTimer from "@/components/DelayTimer";
 import OledModeProvider from "@/components/OledModeProvider";
 import ReplayProvider from "@/components/ReplayProvider";
-import TrackInfo from "@/components/TrackInfo";
-import WeatherInfo from "@/components/WeatherInfo";
 
 import { useDataStore } from "@/stores/useDataStore";
 import { useReplayStore } from "@/stores/useReplayStore";
@@ -22,7 +16,11 @@ import { TabPathProvider } from "@/shell/tabPath";
 
 type SyncState = { syncing: boolean; ended: boolean; connected: boolean };
 
-const SyncContext = createContext<SyncState>({ syncing: false, ended: false, connected: false });
+export const SyncContext = createContext<SyncState>({ syncing: false, ended: false, connected: false });
+
+export function useTimingSync() {
+	return useContext(SyncContext);
+}
 
 export function TimingSession({ children }: { children: ReactNode }) {
 	const replayMode = useReplayStore((state) => state.mode);
@@ -53,34 +51,22 @@ export function TimingSession({ children }: { children: ReactNode }) {
 }
 
 export function TimingPane({ path, children }: { path: string; children: ReactNode }) {
-	const { syncing, ended, connected } = useContext(SyncContext);
+	const { syncing, ended } = useContext(SyncContext);
 	const delay = useSettingsStore((state) => state.delay);
 	const allow = path.startsWith("/dashboard/raw") || path.startsWith("/dashboard/replay") || !path.startsWith("/dashboard");
 	const show = !syncing || ended || allow;
 
 	return (
 		<TabPathProvider path={path}>
-			<div className="timing-stage">
-				<div className="mb-2 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-zinc-800 p-2">
-					<ConnectionStatus connected={connected} />
-					<div className="hidden lg:block">
-						<WeatherInfo />
-					</div>
-					<DelayInput saveDelay={500} />
-					<DelayTimer />
-					{show && <DataAvailability />}
-					{show && <TrackInfo />}
+			{show ? (
+				children
+			) : (
+				<div className="flex h-64 flex-col items-center justify-center gap-2">
+					<h1 className="text-3xl font-bold">Syncing...</h1>
+					<p>Please wait for {Math.max(delay, 0)} seconds of timing history.</p>
+					<p>Or make the delay smaller.</p>
 				</div>
-				{show ? (
-					children
-				) : (
-					<div className="flex h-64 flex-col items-center justify-center gap-2">
-						<h1 className="text-3xl font-bold">Syncing...</h1>
-						<p>Please wait for {Math.max(delay, 0)} seconds of timing history.</p>
-						<p>Or make the delay smaller.</p>
-					</div>
-				)}
-			</div>
+			)}
 		</TabPathProvider>
 	);
 }

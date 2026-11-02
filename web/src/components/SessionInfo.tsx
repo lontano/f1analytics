@@ -1,7 +1,8 @@
 "use client";
 
-import { utc, duration } from "@/compat/moment";
+import { useEffect, useState } from "react";
 
+import { remainingText } from "@/lib/remaining";
 import { useDataStore } from "@/stores/useDataStore";
 import { useSettingsStore } from "@/stores/useSettingsStore";
 import { useReplayStore } from "@/stores/useReplayStore";
@@ -21,26 +22,23 @@ const sessionPartPrefix = (name: string) => {
 
 export default function SessionInfo() {
 	const replayMode = useReplayStore((s) => s.mode);
+	const startTime = useReplayStore((s) => s.startTime);
+	const currentMs = useReplayStore((s) => s.currentMs);
 	const clock = useDataStore((state) => state.state?.ExtrapolatedClock);
 	const session = useDataStore((state) => state.state?.SessionInfo);
 	const timingData = useDataStore((state) => state.state?.TimingData);
-
 	const delay = useSettingsStore((state) => state.delay);
+	const [now, setNow] = useState(() => Date.now());
 
-	// In replay, show the time remaining at the replayed moment (no real-time extrapolation).
-	// In live, extrapolate from clock so the countdown stays in sync with live/replay status.
-	const timeRemaining =
-		!!clock && !!clock.Remaining
-			? replayMode === "replay"
-				? clock.Remaining
-				: clock.Extrapolating
-					? utc(
-							duration(clock.Remaining)
-								.subtract(utc().diff(utc(clock.Utc)))
-								.asMilliseconds() + (delay ? delay * 1000 : 0),
-						).format("HH:mm:ss")
-					: clock.Remaining
-			: undefined;
+	useEffect(() => {
+		if (replayMode === "replay") return;
+		const id = window.setInterval(() => setNow(Date.now()), 1000);
+		return () => window.clearInterval(id);
+	}, [replayMode]);
+
+	const startAbs = startTime ? Date.parse(startTime) : Number.NaN;
+	const clockAt = replayMode === "replay" ? (Number.isFinite(startAbs) ? startAbs + currentMs : Number.NaN) : now - delay * 1000;
+	const timeRemaining = remainingText(clock, clockAt) ?? undefined;
 
 	return (
 		<div className="flex items-center gap-2">

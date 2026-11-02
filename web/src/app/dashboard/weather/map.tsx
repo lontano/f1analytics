@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import maplibregl, { Map, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -16,6 +16,9 @@ import Timeline from "./map-timeline";
 
 export function WeatherMap() {
 	const meeting = useDataStore((state) => state.state?.SessionInfo?.Meeting);
+	const country = meeting?.Country.Name ?? "";
+	const location = meeting?.Location ?? "";
+	const place = meeting ? `${meeting.Key}|${meeting.Circuit.Key}|${country}|${location}` : "";
 
 	const [loading, setLoading] = useState<boolean>(true);
 
@@ -27,49 +30,27 @@ export function WeatherMap() {
 	const [frames, setFrames] = useState<{ id: number; time: number }[]>([]);
 	const currentFrameRef = useRef<number>(0);
 
-	const handleMapLoad = async () => {
-		if (!mapRef.current) return;
-
-		const rainviewer = await getRainviewer();
-		if (!rainviewer) return;
-
-		const pathFrames = [...rainviewer.radar.past, ...rainviewer.radar.nowcast];
-
-		for (let i = 0; i < pathFrames.length; i++) {
-			const frame = pathFrames[i];
-
-			mapRef.current.addLayer({
-				id: `rainviewer-frame-${i}`,
-				type: "raster",
-				source: {
-					type: "raster",
-					tiles: [`${rainviewer.host}${frame.path}/256/{z}/{x}/{y}/8/1_0.webp`],
-					tileSize: 256,
-				},
-				paint: {
-					"raster-opacity": 0,
-					"raster-fade-duration": 200,
-					"raster-resampling": "nearest",
-				},
-			});
+	useEffect(() => {
+		const container = mapContainerRef.current;
+		if (!container || !place) {
+			setLoading(true);
+			setFrames([]);
+			return;
 		}
 
-		setFrames(pathFrames.map((frame, i) => ({ time: frame.time, id: i })));
-	};
+		let cancelled = false;
+		setLoading(true);
+		setFrames([]);
+		currentFrameRef.current = 0;
 
-	useEffect(() => {
 		(async () => {
-			if (!mapContainerRef.current) return;
-
-			if (!meeting) return;
-
 			const [coordsC, coordsA] = await Promise.all([
-				fetchCoords(`${meeting.Country.Name}, ${meeting.Location} circuit`),
-				fetchCoords(`${meeting.Country.Name}, ${meeting.Location} autodrome`),
+				fetchCoords(`${country}, ${location} circuit`),
+				fetchCoords(`${country}, ${location} autodrome`),
 			]);
+			if (cancelled || !mapContainerRef.current) return;
 
 			const coords = coordsC || coordsA;
-
 			const libMap = new maplibregl.Map({
 				container: mapContainerRef.current,
 				style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
@@ -79,26 +60,68 @@ export function WeatherMap() {
 					antialias: true,
 				},
 			});
+			mapRef.current = libMap;
 
 			libMap.on("load", async () => {
-				setLoading(false);
+				if (cancelled || mapRef.current !== libMap) return;
 
 				if (coords) {
 					new Marker().setLngLat([coords.lon, coords.lat]).addTo(libMap);
 				}
 
-				await handleMapLoad();
+				const rainviewer = await getRainviewer();
+				if (cancelled || mapRef.current !== libMap || !rainviewer || !libMap.isStyleLoaded()) {
+					if (!cancelled && mapRef.current === libMap) setLoading(false);
+					return;
+				}
+
+				const pathFrames = [...rainviewer.radar.past, ...rainviewer.radar.nowcast];
+				for (let i = 0; i < pathFrames.length; i++) {
+					const frame = pathFrames[i];
+					libMap.addLayer({
+						id: `rainviewer-frame-${i}`,
+						type: "raster",
+						source: {
+							type: "raster",
+							tiles: [`${rainviewer.host}${frame.path}/256/{z}/{x}/{y}/8/1_0.webp`],
+							tileSize: 256,
+						},
+						paint: {
+							"raster-opacity": 0,
+							"raster-fade-duration": 200,
+							"raster-resampling": "nearest",
+						},
+					});
+				}
+
+				if (cancelled || mapRef.current !== libMap) return;
+				setFrames(pathFrames.map((frame, i) => ({ time: frame.time, id: i })));
+				setLoading(false);
 			});
-
-			mapRef.current = libMap;
 		})();
-	}, [meeting]);
 
-	const setFrame = (idx: number) => {
-		mapRef.current?.setPaintProperty(`rainviewer-frame-${currentFrameRef.current}`, "raster-opacity", 0);
-		mapRef.current?.setPaintProperty(`rainviewer-frame-${idx}`, "raster-opacity", 0.8);
-		currentFrameRef.current = idx;
-	};
+		return () => {
+			cancelled = true;
+			mapRef.current?.remove();
+			mapRef.current = null;
+		};
+	}, [place, country, location]);
+
+	const setFrame = useCallback((idx: number) => {
+		const map = mapRef.current;
+		if (!map?.isStyleLoaded()) return;
+
+		const hide = `rainviewer-frame-${currentFrameRef.current}`;
+		const show = `rainviewer-frame-${idx}`;
+		try {
+			if (!map.getLayer(hide) && !map.getLayer(show)) return;
+			if (map.getLayer(hide)) map.setPaintProperty(hide, "raster-opacity", 0);
+			if (map.getLayer(show)) map.setPaintProperty(show, "raster-opacity", 0.8);
+			currentFrameRef.current = idx;
+		} catch {
+			// MapLibre throws while a session change swaps the style out from under the timeline.
+		}
+	}, []);
 
 	return (
 		<div className="relative h-full w-full">

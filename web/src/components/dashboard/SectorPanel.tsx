@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import clsx from "clsx";
+import { useMemo, useState, type CSSProperties } from "react";
 
 import type { Sector, TimingDataDriver, TimingStatsDriver } from "@/types/state.type";
 import { useReferenceModel } from "@/hooks/useReferenceModel";
 import { computePaceFactor, parseTimeMs, formatLapTimeMs } from "@/lib/lapModel";
 import type { ReferenceModel } from "@/lib/lapModel";
+import { gapToLeaderSeconds } from "@/lib/gapSeconds";
+import { projectRejoin, type GapCar } from "@/lib/pitProjection";
+import { referenceLapSeconds } from "@/lib/refLap";
+import { useDataStore } from "@/stores/useDataStore";
+import { useWorkbenchStore } from "@/stores/useWorkbenchStore";
 
 // ─── Internal types ──────────────────────────────────────────────────────────
 
@@ -39,30 +43,27 @@ const fmtPct = (pct: number | null): string => {
 
 // ─── Styling helpers ─────────────────────────────────────────────────────────
 
-const ledClass = (status: number): string =>
-	clsx("inline-block h-2 w-2 shrink-0 rounded-[1px]", {
-		"bg-amber-400": status === 2048 || status === 2052,
-		"bg-emerald-500": status === 2049,
-		"bg-violet-600": status === 2051,
-		"bg-blue-500": status === 2064,
-		"bg-zinc-700": !status || status === 0,
-	});
-
-const currentColor = (status: number, isEstimate: boolean): string => {
-	if (isEstimate) return "italic text-zinc-500";
-	return clsx({
-		"text-violet-400": status === 2051,
-		"text-emerald-500": status === 2049,
-		"text-amber-400": status === 2048 || status === 2052,
-		"text-zinc-100": !status || status === 0,
-	});
+const ledColor = (status: number): string => {
+	if (status === 2048 || status === 2052) return "var(--sector-slow)";
+	if (status === 2049) return "var(--sector-personal)";
+	if (status === 2051) return "var(--sector-best)";
+	if (status === 2064) return "var(--pit)";
+	return "var(--color-disabled)";
 };
 
-const pctColor = (pct: number | null): string => {
-	if (pct === null) return "text-zinc-700";
-	if (pct > 0.5) return "text-red-400";
-	if (pct < -0.5) return "text-emerald-400";
-	return "text-zinc-400";
+const currentStyle = (status: number, isEstimate: boolean): CSSProperties => {
+	if (isEstimate) return { fontStyle: "italic", color: "var(--color-text-muted)" };
+	if (status === 2051) return { color: "var(--sector-best)" };
+	if (status === 2049) return { color: "var(--sector-personal)" };
+	if (status === 2048 || status === 2052) return { color: "var(--sector-slow)" };
+	return { color: "var(--color-text)" };
+};
+
+const pctStyle = (pct: number | null): CSSProperties => {
+	if (pct === null) return { color: "var(--color-disabled)" };
+	if (pct > 0.5) return { color: "var(--color-danger)" };
+	if (pct < -0.5) return { color: "var(--sector-personal)" };
+	return { color: "var(--color-text-muted)" };
 };
 
 // ─── Sector status: use sector.Status or derive from last segment in sector ────
@@ -131,11 +132,11 @@ const partialSum = (values: (number | null)[]): number | null => {
 
 const CompareCell = ({ ms, base }: { ms: number | null; base: number | null }) => {
 	const pct = pctDiff(ms, base);
-	if (ms === null) return <span className="text-zinc-700">---</span>;
+	if (ms === null) return <span style={{ color: "var(--color-disabled)" }}>—</span>;
 	return (
 		<div className="flex flex-col items-end leading-tight">
-			<span className="text-zinc-200">{fmtMs(ms)}</span>
-			{pct !== null && <span className={clsx("text-[8.5px]", pctColor(pct))}>{fmtPct(pct)}</span>}
+			<span>{fmtMs(ms)}</span>
+			{pct !== null && <span style={{ fontSize: 8.5, ...pctStyle(pct) }}>{fmtPct(pct)}</span>}
 		</div>
 	);
 };
@@ -170,107 +171,82 @@ export default function SectorPanel({ timingDriver, timingStatsDriver }: Props) 
 	);
 
 	return (
-		<div className="flex h-full shrink-0">
+		<div className="sector-panel">
 			{!isOpen && (
-				<button
-					type="button"
-					onClick={() => setIsOpen(true)}
-					className="flex h-full w-7 shrink-0 cursor-pointer items-center justify-center border-l border-zinc-800 bg-zinc-950 text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-zinc-300"
-					title="Open sectors panel"
-				>
-					<span className="-rotate-90 select-none text-[9px] font-semibold uppercase tracking-widest whitespace-nowrap">
-						Sectors ‹
-					</span>
-				</button>
+				<button type="button" className="sector-rail" onClick={() => setIsOpen(true)} title="Open sectors panel">Sectors ‹</button>
 			)}
-
 			{isOpen && (
-				<div className="flex h-full w-[17rem] shrink-0 flex-col overflow-hidden border-l border-zinc-800 bg-zinc-950">
-					<div className="flex shrink-0 items-center justify-between border-b border-zinc-800 px-3 py-2">
-						<span className="text-[10px] font-semibold tracking-widest text-zinc-400 uppercase">
-							Sectors
-						</span>
-						<button
-							type="button"
-							onClick={() => setIsOpen(false)}
-							className="cursor-pointer text-xs text-zinc-600 transition-colors hover:text-zinc-300"
-							title="Collapse"
-						>
-							›
-						</button>
+				<div className="sector-body">
+					<div className="wb-panel-h">
+						<h3>Sectors</h3>
+						<button type="button" className="dash-x" onClick={() => setIsOpen(false)} title="Collapse">›</button>
 					</div>
-
-					<div className="min-h-0 flex-1 overflow-y-auto">
+					<div className="dash-rows">
 						{rows.length === 0 ? (
-							<div className="flex h-24 items-center justify-center text-xs text-zinc-600">
-								No driver selected
-							</div>
+							<div className="dash-empty">No driver selected</div>
 						) : (
-							<table className="w-full border-collapse text-[10px] tabular-nums">
-								<thead className="sticky top-0 z-10 bg-zinc-950">
-									<tr className="border-b border-zinc-800">
-										<th className="px-1.5 py-1.5 text-left font-medium text-zinc-500">Sector</th>
-										<th className="px-1.5 py-1.5 text-right font-medium text-zinc-500">Current</th>
-										<th className="px-1.5 py-1.5 text-right font-medium text-zinc-500">Last</th>
-										<th className="px-1.5 py-1.5 text-right font-medium text-zinc-500">Best</th>
-										<th className="px-1.5 py-1.5 text-right font-medium text-zinc-500">Ref</th>
+							<table className="sector-table">
+								<thead>
+									<tr>
+										<th>Sector</th><th>Current</th><th>Last</th><th>Best</th><th>Ref</th>
 									</tr>
 								</thead>
-
 								<tbody>
 									{rows.map((row) => (
-										<tr key={row.sectorIdx} className="border-b border-zinc-900/50 hover:bg-white/[0.03]">
-											<td className="px-1.5 py-1">
-												<div className="flex items-center gap-1">
-													<span className={ledClass(row.status)} />
-													<span className="text-zinc-400">S{row.sectorIdx + 1}</span>
-												</div>
-											</td>
-											<td className="px-1.5 py-1 text-right">
-												<span className={currentColor(row.status, row.isEstimate)}>
-													{fmtMs(row.currentMs)}
-												</span>
-											</td>
-											<td className="px-1.5 py-1 text-right">
-												<CompareCell ms={row.lastMs} base={row.currentMs} />
-											</td>
-											<td className="px-1.5 py-1 text-right">
-												<CompareCell ms={row.bestMs} base={row.currentMs} />
-											</td>
-											<td className="px-1.5 py-1 text-right">
-												<CompareCell ms={row.refMs} base={row.currentMs} />
-											</td>
+										<tr key={row.sectorIdx}>
+											<td><span className="sector-led" style={{ background: ledColor(row.status) }} />S{row.sectorIdx + 1}</td>
+											<td style={currentStyle(row.status, row.isEstimate)}>{fmtMs(row.currentMs)}</td>
+											<td><CompareCell ms={row.lastMs} base={row.currentMs} /></td>
+											<td><CompareCell ms={row.bestMs} base={row.currentMs} /></td>
+											<td><CompareCell ms={row.refMs} base={row.currentMs} /></td>
 										</tr>
 									))}
 								</tbody>
-
-								<tfoot className="sticky bottom-0 z-10 border-t-2 border-zinc-700 bg-zinc-950">
+								<tfoot>
 									<tr>
-										<td className="px-1.5 py-1.5 text-[9px] font-bold uppercase tracking-wider text-zinc-500">
-											Total
-										</td>
-										<td className="px-1.5 py-1.5 text-right">
-											<span
-												className={clsx(
-													"font-semibold italic",
-													totals.currentMs !== null ? "text-zinc-100" : "text-zinc-600",
-												)}
-											>
-												{fmtMs(totals.currentMs)}
-											</span>
-										</td>
-										{[totals.lastMs, totals.bestMs, totals.refMs].map((ms, ci) => (
-											<td key={ci} className="px-1.5 py-1.5 text-right">
-												<CompareCell ms={ms} base={totals.currentMs} />
-											</td>
+										<td>Total</td>
+										<td style={{ fontStyle: "italic" }}>{fmtMs(totals.currentMs)}</td>
+										{[totals.lastMs, totals.bestMs, totals.refMs].map((ms, index) => (
+											<td key={index}><CompareCell ms={ms} base={totals.currentMs} /></td>
 										))}
 									</tr>
 								</tfoot>
 							</table>
 						)}
+						{timingDriver && <PitNow timingDriver={timingDriver} />}
 					</div>
 				</div>
 			)}
+		</div>
+	);
+}
+
+const GHOSTS = [
+	{ key: "green" as const, label: "Green", color: "var(--color-accent)" },
+	{ key: "sc" as const, label: "SC", color: "var(--sector-slow)" },
+	{ key: "vsc" as const, label: "VSC", color: "var(--vsc)" },
+];
+
+function PitNow({ timingDriver }: { timingDriver: TimingDataDriver }) {
+	const lines = useDataStore((s) => s.state?.TimingData?.Lines);
+	const drivers = useDataStore((s) => s.state?.DriverList);
+	const pit = useWorkbenchStore((s) => s.pit);
+	const tla = drivers?.[timingDriver.RacingNumber]?.Tla ?? timingDriver.RacingNumber;
+	const values = Object.values(lines ?? {});
+	const ref = referenceLapSeconds(values.map((item) => item.BestLapTime?.Value));
+	const cars: GapCar[] = values.map((line) => {
+		const pos = Number.parseInt(line.Position, 10);
+		return { racingNumber: line.RacingNumber, position: pos, gapSeconds: gapToLeaderSeconds(pos, line.GapToLeader, ref), inPit: !!(line.InPit || line.PitOut) };
+	});
+	const self = cars.find((car) => car.racingNumber === timingDriver.RacingNumber);
+	return (
+		<div className="sector-pit">
+			<div className="wb-k">If {tla} pits now</div>
+			{GHOSTS.filter((ghost) => pit.scenarios[ghost.key].show).map((ghost) => {
+				const rejoin = self ? projectRejoin(self, cars, pit.scenarios[ghost.key].loss) : null;
+				const between = !rejoin ? "In pit lane" : [rejoin.ahead ? `+${rejoin.ahead.gapSeconds.toFixed(1)}s to ${drivers?.[rejoin.ahead.racingNumber]?.Tla ?? rejoin.ahead.racingNumber}` : "Leads", rejoin.behind ? `${rejoin.behind.gapSeconds.toFixed(1)}s on ${drivers?.[rejoin.behind.racingNumber]?.Tla ?? rejoin.behind.racingNumber}` : null].filter(Boolean).join(" · ");
+				return <div key={ghost.key}><i style={{ background: ghost.color }} />{ghost.label} · {between}</div>;
+			})}
 		</div>
 	);
 }

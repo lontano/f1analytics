@@ -2,7 +2,7 @@ use std::{env, path::PathBuf};
 
 use anyhow::Error;
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, FixedOffset, NaiveDateTime, TimeZone, Utc};
 use flate2::{Compression, read::DeflateDecoder, write::GzEncoder};
 use serde_json::{Map, Value};
 use tokio::{
@@ -397,6 +397,34 @@ fn parse_rfc3339_utc(value: &str) -> Option<DateTime<Utc>> {
         .map(|dt| dt.with_timezone(&Utc))
 }
 
+fn parse_gmt_offset(value: &str) -> Option<FixedOffset> {
+    let neg = value.starts_with('-');
+    let value = value.trim_start_matches(['+', '-']);
+    let mut parts = value.split(':');
+    let hours: i32 = parts.next()?.parse().ok()?;
+    let minutes: i32 = parts.next().unwrap_or("0").parse().ok()?;
+    let seconds: i32 = parts.next().unwrap_or("0").parse().ok()?;
+    let total = hours * 3600 + minutes * 60 + seconds;
+    if neg {
+        FixedOffset::west_opt(total)
+    } else {
+        FixedOffset::east_opt(total)
+    }
+}
+
+/// F1 sends `StartDate` as track-local `YYYY-MM-DDTHH:MM:SS` plus `GmtOffset`.
+fn parse_session_clock(value: &str, gmt_offset: Option<&str>) -> Option<DateTime<Utc>> {
+    if let Some(instant) = parse_rfc3339_utc(value) {
+        return Some(instant);
+    }
+    let naive = NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S").ok()?;
+    let offset = parse_gmt_offset(gmt_offset.unwrap_or("00:00:00"))?;
+    offset
+        .from_local_datetime(&naive)
+        .single()
+        .map(|dt| dt.with_timezone(&Utc))
+}
+
 fn parse_session_info(
     session_info: &Option<Value>,
 ) -> (
@@ -426,15 +454,17 @@ fn parse_session_info(
 
     let session_path = si.get("Path").and_then(|v| v.as_str()).map(|v| v.to_string());
 
+    let gmt_offset = si.get("GmtOffset").and_then(|v| v.as_str());
+
     let start_date = si
         .get("StartDate")
         .and_then(|v| v.as_str())
-        .and_then(parse_rfc3339_utc);
+        .and_then(|value| parse_session_clock(value, gmt_offset));
 
     let end_date = si
         .get("EndDate")
         .and_then(|v| v.as_str())
-        .and_then(parse_rfc3339_utc);
+        .and_then(|value| parse_session_clock(value, gmt_offset));
 
     (
         meeting_key,

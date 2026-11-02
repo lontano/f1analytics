@@ -57,6 +57,17 @@ type SettingsStore = {
 
 	smoothPositions: boolean;
 	setSmoothPositions: (smoothPositions: boolean) => void;
+
+	pitLossGreen: number;
+	setPitLossGreen: (seconds: number) => void;
+	pitLossSC: number;
+	setPitLossSC: (seconds: number) => void;
+	pitLossVSC: number;
+	setPitLossVSC: (seconds: number) => void;
+
+	/** Hides shell chrome (nav, tabs, properties) to maximize data surfaces. */
+	presentationFocus: boolean;
+	setPresentationFocus: (presentationFocus: boolean) => void;
 };
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -116,6 +127,16 @@ export const useSettingsStore = create<SettingsStore>()(
 
 				smoothPositions: false,
 				setSmoothPositions: (smoothPositions: boolean) => set({ smoothPositions }),
+
+				pitLossGreen: 28.5,
+				setPitLossGreen: (pitLossGreen: number) => set({ pitLossGreen: Math.max(0, Math.min(60, pitLossGreen)) }),
+				pitLossSC: 14,
+				setPitLossSC: (pitLossSC: number) => set({ pitLossSC: Math.max(0, Math.min(60, pitLossSC)) }),
+				pitLossVSC: 19.5,
+				setPitLossVSC: (pitLossVSC: number) => set({ pitLossVSC: Math.max(0, Math.min(60, pitLossVSC)) }),
+
+				presentationFocus: false,
+				setPresentationFocus: (presentationFocus: boolean) => set({ presentationFocus }),
 			}),
 			{
 				name: "settings-storage",

@@ -2,8 +2,15 @@
 
 import { create } from "zustand";
 
+import type { BestLapMark } from "@/lib/bestLapSectors";
+import type { JumpIndex } from "@/lib/jumpTargets";
+import { useDataStore } from "@/stores/useDataStore";
+
+const emptyJump: JumpIndex = { laps: [], sections: [], totalLaps: 0, driverLaps: {} };
+
 export type ReplayMode = "live" | "replay";
 export type ReplayStatus = "idle" | "loading" | "ready" | "error";
+export type EntryAt = "data" | "session" | "end";
 
 export type TrackStatusSegment = {
 	startMs: number;
@@ -28,6 +35,11 @@ type ReplayStore = {
 	playing: boolean;
 	speed: number;
 
+	revealed: boolean;
+	sessionStartMs: number | null;
+	bestLapMarks: Record<string, BestLapMark[]>;
+	jumpIndex: JumpIndex;
+
 	trackStatusTimeline: TrackStatusSegment[];
 
 	setMode: (mode: ReplayMode) => void;
@@ -42,6 +54,10 @@ type ReplayStore = {
 	setCurrentMs: (ms: number) => void;
 	setPlaying: (v: boolean) => void;
 	setSpeed: (v: number) => void;
+	setSessionStartMs: (ms: number | null) => void;
+	setBestLapMarks: (marks: Record<string, BestLapMark[]>) => void;
+	setJumpIndex: (index: JumpIndex) => void;
+	reveal: (at: EntryAt) => void;
 };
 
 export const useReplayStore = create<ReplayStore>((set, get) => ({
@@ -60,11 +76,18 @@ export const useReplayStore = create<ReplayStore>((set, get) => ({
 	currentMs: 0,
 	playing: false,
 	speed: 1,
+	revealed: false,
+	sessionStartMs: null,
+	bestLapMarks: {},
+	jumpIndex: emptyJump,
 
 	trackStatusTimeline: [],
 
 	setMode: (mode) => {
 		if (mode === "live") {
+			useDataStore.getState().setState(null);
+			useDataStore.getState().setCarsData(null);
+			useDataStore.getState().setPositions(null);
 			set({
 				mode: "live",
 				status: "idle",
@@ -77,6 +100,10 @@ export const useReplayStore = create<ReplayStore>((set, get) => ({
 				currentMs: 0,
 				playing: false,
 				speed: 1,
+				revealed: false,
+				sessionStartMs: null,
+				bestLapMarks: {},
+				jumpIndex: emptyJump,
 			});
 			return;
 		}
@@ -86,6 +113,9 @@ export const useReplayStore = create<ReplayStore>((set, get) => ({
 	},
 
 	startReplay: (sessionId) => {
+		useDataStore.getState().setState(null);
+		useDataStore.getState().setCarsData(null);
+		useDataStore.getState().setPositions(null);
 		set({
 			mode: "replay",
 			status: "loading",
@@ -94,6 +124,10 @@ export const useReplayStore = create<ReplayStore>((set, get) => ({
 			sessionId,
 			currentMs: 0,
 			playing: false,
+			revealed: false,
+			sessionStartMs: null,
+			bestLapMarks: {},
+			jumpIndex: emptyJump,
 		});
 	},
 
@@ -120,5 +154,13 @@ export const useReplayStore = create<ReplayStore>((set, get) => ({
 	},
 	setPlaying: (v) => set({ playing: v }),
 	setSpeed: (v) => set({ speed: Math.min(Math.max(v, 0.1), 20) }),
+	setSessionStartMs: (ms) => set({ sessionStartMs: ms }),
+	setBestLapMarks: (marks) => set({ bestLapMarks: marks }),
+	setJumpIndex: (index) => set({ jumpIndex: index }),
+	reveal: (at) => {
+		const { durationMs, sessionStartMs } = get();
+		const ms = at === "end" ? durationMs : at === "session" ? (sessionStartMs ?? 0) : 0;
+		set({ revealed: true, playing: false, currentMs: ms });
+	},
 }));
 

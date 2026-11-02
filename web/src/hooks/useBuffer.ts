@@ -59,6 +59,25 @@ export const useBuffer = <T>() => {
 		return null;
 	};
 
+	const bracket = (time: number): { prev: T; next: T | null; t: number } | null => {
+		const buffer = bufferRef.current;
+		const length = buffer.length;
+		if (length === 0 || buffer[0].timestamp > time) return null;
+		if (buffer[length - 1].timestamp <= time) return { prev: buffer[length - 1].data, next: null, t: 0 };
+
+		let lo = 0;
+		let hi = length - 1;
+		while (hi - lo > 1) {
+			const mid = (lo + hi) >> 1;
+			if (buffer[mid].timestamp <= time) lo = mid;
+			else hi = mid;
+		}
+
+		const span = buffer[hi].timestamp - buffer[lo].timestamp;
+		const t = span > 0 ? (time - buffer[lo].timestamp) / span : 0;
+		return { prev: buffer[lo].data, next: buffer[hi].data, t };
+	};
+
 	const cleanup = (delayedTime: number) => {
 		const buffer = bufferRef.current;
 		const length = buffer.length;
@@ -93,6 +112,7 @@ export const useBuffer = <T>() => {
 		pushTimed,
 		latest,
 		delayed,
+		bracket,
 		cleanup,
 		maxDelay,
 	};
