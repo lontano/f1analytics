@@ -1,0 +1,22 @@
+F1 Analytics
+Copyright (C) 2023-present slowlydev, for the f1-dash program this repository is derived from.
+Modifications 2026.
+
+This is a modified version of f1-dash by slowlydev:
+https://github.com/slowlydev/f1-dash
+
+The timing services in timing/ and the dashboard in web/ come from f1-dash and were
+changed in 2026. The source of this modified version is this repository:
+https://github.com/lontano/f1analytics
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License, version 3, as published by the Free
+Software Foundation. The full text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+This project is unofficial and is not associated with the Formula 1 companies.
+F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and
+related marks are trademarks of Formula One Licensing B.V.

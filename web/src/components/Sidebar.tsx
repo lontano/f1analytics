@@ -164,10 +164,10 @@ export default function Sidebar({ connected }: Props) {
 					<p className="mt-4 p-2 text-sm text-zinc-500">Links</p>
 
 					<div className="flex flex-col gap-1">
-						<Item target="_blank" item={{ href: "https://f1analytics.gelosoft.app", name: "Github" }} />
+						<Item target="_blank" item={{ href: "https://github.com/slowlydev/f1-dash", name: "f1-dash source" }} />
 						<Item target="_blank" item={{ href: "https://discord.gg/unJwu66NuB", name: "Discord" }} />
-						<Item target="_blank" item={{ href: "https://f1analytics.gelosoft.app", name: "Buy me a coffee" }} />
-						<Item target="_blank" item={{ href: "https://f1analytics.gelosoft.app", name: "Sponsor me" }} />
+						<Item target="_blank" item={{ href: "https://www.buymeacoffee.com/slowlydev", name: "Support the f1-dash author" }} />
+						<Item target="_blank" item={{ href: "https://github.com/sponsors/slowlydev", name: "Sponsor the f1-dash author" }} />
 					</div>
 				</nav>
 			</motion.div>

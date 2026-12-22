@@ -33,20 +33,20 @@ export default function Layout({ children }: Props) {
 				<div className="hidden items-center gap-4 pr-2 sm:flex">
 					<Link
 						className="flex items-center gap-2 transition duration-100 active:scale-95"
-						href="https://f1analytics.gelosoft.app"
+						href="https://www.buymeacoffee.com/slowlydev"
 						target="_blank"
 					>
 						<Image src={coffeeIcon} alt="Buy Me A Coffee" width={20} height={20} />
-						<span>Coffee</span>
+						<span>f1-dash author</span>
 					</Link>
 
 					<Link
 						className="flex items-center gap-2 transition duration-100 active:scale-95"
-						href="https://f1analytics.gelosoft.app"
+						href="https://github.com/slowlydev/f1-dash"
 						target="_blank"
 					>
-						<Image src={githubIcon} alt="GitHub" width={20} height={20} />
-						<span>GitHub</span>
+						<Image src={githubIcon} alt="f1-dash source" width={20} height={20} />
+						<span>Source</span>
 					</Link>
 				</div>
 			</nav>

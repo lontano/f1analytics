@@ -1,5 +1,8 @@
 import re
+import sys
 from pathlib import Path
+
+sys.exit("rebrand.py already ran. Running it again removes the f1-dash attribution the AGPL requires.")
 
 roots = [
     Path(r"d:\Projects\Gelosoft\F1analysis\F1Analytics\web\src"),
